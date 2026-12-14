@@ -14,6 +14,7 @@ Donations welcome, incidentally: the two modules that would restore this machine
 - Live production traffic: up to ~157 tok/s on chat workloads with a large cached system prefix; ~135 tok/s at 74K context
 - Two streams concurrently: ~57 and ~47 tok/s per stream, ~104 tok/s aggregate
 - VRAM in production: ~11 GB of 16 GB
+- Vision: image input enabled, served by a CPU-side reader (~1 GB host RAM, zero VRAM) — at 16 GB, this card sits under the engine's threshold for a GPU-side reader
 - Capability checks, generation-based: GSM8K 0.87, HumanEval pass@1 0.83
 
 **Configuration choices the data supported:**
