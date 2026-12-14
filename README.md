@@ -6,7 +6,10 @@ at speeds most published results for this model/card combination don't reach,
 with two parallel 131K-context slots, vision input, and ~5 GB of VRAM to spare.
 
 Everything here was measured on the reference machine described below, with the
-exact files in `config/`. The losing variants we tested are documented in
+exact files in `config/`. This is **Part 1** of a series — the configuration as
+it stands. Future optimizations will be documented as Part 2, adopted only on
+measured improvement, with the data published either way. The losing variants
+we tested are documented in
 [GRAVEYARD.md](GRAVEYARD.md) so you don't have to repeat them. Sources and
 pinned versions are in [PROVENANCE.md](PROVENANCE.md). If you use an AI agent
 to deploy this, hand it [INSTALL-PROMPT.md](INSTALL-PROMPT.md) — and run
