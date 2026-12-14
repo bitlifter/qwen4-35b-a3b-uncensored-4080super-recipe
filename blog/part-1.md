@@ -51,6 +51,6 @@ Part 2 will cover the next round of optimizations as they are tested, held to th
 - llama.cpp (comparison and rollback engine): https://github.com/ggml-org/llama.cpp
 - Proxmox VE (hypervisor): https://www.proxmox.com
 
-#FiveNinesLife #LocalLLM #LLM #AI #MachineLearning #Qwen #RTX4080Super #NVIDIA #CUDA #SelfHosted #HomeLab #Proxmox #OpenSource #AIInference #MixtureOfExperts
+#FiveNinesLife #LocalLLM #LLM #AI #MachineLearning #Qwen #RTX4080Super #NVIDIA #CUDA #SelfHosted #HomeLab #Proxmox #OpenSource #AIInference #MixtureOfExperts #CDC
 
 **Credits:** This post was inspired by AZisk — https://www.youtube.com/@AZisk — and Cole Medin — https://www.youtube.com/@ColeMedin
