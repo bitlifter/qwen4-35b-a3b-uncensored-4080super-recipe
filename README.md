@@ -15,6 +15,10 @@ pinned versions are in [PROVENANCE.md](PROVENANCE.md). If you use an AI agent
 to deploy this, hand it [INSTALL-PROMPT.md](INSTALL-PROMPT.md) — and run
 [`preflight/preflight.sh`](preflight/) first either way.
 
+The Five Nines Life article that accompanies this recipe — the full
+narrative write-up of the results below — is
+[Part 1 — The configuration](blog/part-1.md).
+
 ## Headline results (measured, not theoretical)
 
 | Metric | Result | Conditions |
