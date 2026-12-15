@@ -26,6 +26,7 @@ narrative write-up of the results below — is
 | Solo chat decode | **~157 tok/s** (± ~9) | Live production server, temp 0, ~15K-token system prefix, follow-up turns |
 | Solo chat decode (controlled A/B bench) | 132–148 tok/s | Temp 0, ~9.3K-token prefix, 8 measured follow-ups × 192 tok |
 | Decode at ~74K context | **~135 tok/s** | Live production server |
+| Decode at ~128K context | **~132 tok/s** (131.8 ± 3.8) | Live production server, Dec 15, 2026: 5 follow-up turns × 256 tok at 127.8K–129K prompt depth, no KV OVERFLOW (full run in [bench/BENCH.md](bench/BENCH.md)) |
 | Decode at 45K / 69K / 91K context (A/B) | 138 / 131 / 128 tok/s | Temp 0, follow-up turns at depth |
 | Two-stream concurrency | ~57 + ~47 tok/s (~104 aggregate) | `--parallel 2`, both slots active |
 | Context | 131,072 tokens **per slot** × 2 slots | Over-window requests are refused (HTTP 400), never truncated |
@@ -102,8 +103,9 @@ active per token. This configuration leans into that:
 3. **int8 KV cache** with **`--kv-resident 8192`** — 8,192 tokens of KV kept
    resident in VRAM. At 4096 the engine spilled KV blocks back to RAM above
    ~45K context (measured: up to ~3.5 GB of spill reads at 91K) and lost
-   3.5–8.8% decode speed at depth. At 8192 the spill is gone up to at least
-   91K, for ~126 MiB of extra peak VRAM.
+   3.5–8.8% decode speed at depth. At 8192 no OVERFLOW is flagged up to a
+   full ~128K context (verified Dec 15, 2026), for ~126 MiB of extra peak
+   VRAM.
 4. **MTP speculative decoding, depth 3.** The drafter is built from the
    official Qwen model's own `mtp.*` tensors (pinned revision, hash-checked —
    see PROVENANCE.md). Measured draft acceptance: **~58% on chat, 88–90% on

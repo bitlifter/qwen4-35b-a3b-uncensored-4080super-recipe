@@ -47,6 +47,92 @@ on realistic agent/chat traffic.
 Two-stream live figures (~57 + ~47 tok/s) come from the same session type:
 two conversations with ~15K prefixes driven concurrently.
 
+## Full benchmark results — consolidated
+
+Every measured headline number for the production configuration, in one
+place. Methods are not mixed within a row: each figure is labelled with the
+method that produced it, and the two methods are not directly comparable
+cell-to-cell (Method 1 is the conservative floor, Method 2 the realistic
+live shape — see above).
+
+### Decode speed vs context depth
+
+| Context depth (prompt tokens) | Decode | Method |
+|---|---|---|
+| ~15K (live prefix) | 157.2 ± 9.3 tok/s solo | 2 — live production |
+| ~45K | 138.4 tok/s | 1 — controlled A/B, follow-ups at depth |
+| ~69K | 131.2 tok/s | 1 — controlled A/B, follow-ups at depth |
+| ~74K | ~135 tok/s | 2 — live production |
+| ~91K | 127.9 tok/s | 1 — controlled A/B, follow-ups at depth |
+| ~128K (127.8K–129K) | **131.8 ± 3.8 tok/s** (engine-side 131.0) | 2 — live production, Dec 15, 2026 run below |
+
+The depth curve is shallow: at a full ~128K context the stack still holds
+~84% of its short-context solo rate. There is no cliff at depth.
+
+### Configuration A/Bs (Method 1, controlled)
+
+| Change tested | Result |
+|---|---|
+| Production profile, kv-resident 8192 | 132.2 ± 15.7 tok/s chat decode (9,256-token prefix) |
+| kv-resident 4096 (was 8192) | 122.8 ± 11.2 tok/s, plus KV OVERFLOW spill lines in the engine log at 45K–91K depth (up to ~3.5 GB of spill reads at ~91K) |
+| MTP depth 3 on vs off (short prompts, 600 tok) | 143.4 vs 107.2 tok/s mean (+34%); draft acceptance ~57.6% on chat |
+| DFlash2 instead of MTP | 131.0 ± 10.1 tok/s; draft acceptance 46.1% vs MTP's 57.6% — not adopted |
+
+### Concurrency (Method 2, live production, `--parallel 2`)
+
+| Load | Decode |
+|---|---|
+| Two streams, both slots active | ~56.8 + ~47.4 tok/s per stream (~104 tok/s aggregate) |
+
+### The 128K-context run — Dec 15, 2026
+
+A dedicated full-depth run against the **live production server** (no
+config changes, no restart — load only), run to answer the obvious follow-up
+question to the depth table above: what actually happens at the top of the
+131,072-token slot? Same measurement family as the Dec 12 depth tests:
+temperature 0, streamed chat completions, token counts from API usage
+fields, client decode = completion tokens / (total − TTFT). The client is
+included as [`bench128k.py`](bench128k.py); the raw results as
+[`results-128k-20261215.json`](results-128k-20261215.json).
+
+One conversation was built in two stages, then measured with five
+follow-up turns of 256 tokens each at depth:
+
+| Stage | Prompt tokens (usage) | New tokens read (engine) | Reused from prefix cache | TTFT (client) | Engine prefill |
+|---|---|---|---|---|---|
+| Build, stage 1 | 117,738 | 117,738 | 0 | 38.68 s | 38.41 s, **3,065.6 tok/s** |
+| Build, top-up | 127,571 | 9,644 | 117,927 | 5.73 s | 5.62 s, 1,715.1 tok/s |
+
+Context after the top-up: **127,763 tokens**. The follow-ups then ran at
+prompt depths of 127,799 → 128,953 tokens, ending at **129,209 tokens**
+total — a genuine ~128K-deep slot, under the 131,072 cap throughout.
+
+| Follow-up | Prompt tokens | Client decode | Engine decode | TTFT |
+|---|---|---|---|---|
+| 1 | 127,799 | 133.6 tok/s | 132.8 tok/s | 0.38 s |
+| 2 | 128,088 | 126.9 tok/s | 126.2 tok/s | 0.36 s |
+| 3 | 128,375 | 136.0 tok/s | 135.1 tok/s | 0.35 s |
+| 4 | 128,664 | 134.8 tok/s | 133.9 tok/s | 0.36 s |
+| 5 | 128,953 | 127.6 tok/s | 126.9 tok/s | 0.36 s |
+| **Mean** | | **131.8 ± 3.8 tok/s** | **131.0 tok/s** | |
+
+- **KV OVERFLOW: none.** The engine log for the run shows 7 KV-streaming
+  lines and zero flagged OVERFLOW. KV streaming does read from RAM at this
+  depth (cumulative counters rose to 2,535.7 MiB read from RAM; VRAM hit
+  rate 88.4% → 94.9% across the run) — that is the normal streaming path at
+  kv-resident 8192, with no spill flag and no speed cliff. The 4096-era
+  spill behaviour does not return, even at ~128K.
+- **VRAM: flat 11,014 MiB** idle, at depth, and after (of 16,376 MiB) —
+  the engine's pools are preallocated, so filling a slot to 128K costs no
+  additional VRAM.
+- **Errors: none** — no HTTP 400s, no OOM, no error lines in the engine or
+  serve logs. Production and its downstream agent consumer were verified
+  healthy immediately after; no configuration file changed.
+- **Impact window: ~59 s total.** The other slot is stalled mainly during
+  the ~39 s stage-1 prefill (plus ~6 s for the top-up) — a fresh ~118K
+  prompt is the one genuinely expensive operation at this depth; follow-ups
+  at depth are cheap (TTFT ~0.36 s via prefix reuse).
+
 ## Capability baselines
 
 - **GSM8K 0.868 / HumanEval pass@1 0.8293**: generation-based scoring from
@@ -71,6 +157,13 @@ python3 bench.py --base-url http://YOURHOST:8080/v1
 It prints the server's true `prompt_tokens` for the cold turn (so you can
 see the actual prefix size, not the estimate), per-stream decode mean /
 min / max, TTFT, and — with `--streams 2` — the aggregate.
+
+`bench128k.py` is the client used for the Dec 15, 2026 128K run above: it
+builds one conversation to ~127.5K tokens in two stages, runs five
+256-token follow-ups at depth, and — if you point its log-path constants at
+your engine/serve logs — parses the engine log for per-generation prefill /
+decode rates, KV-streaming hit rates and OVERFLOW flags. Its raw output
+from the reference run is `results-128k-20261215.json`.
 
 ## Honest-variance notes
 
