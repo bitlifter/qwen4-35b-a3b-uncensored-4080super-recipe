@@ -57,3 +57,5 @@ Part 2 will cover the next round of optimizations as they are tested, held to th
 **Credits:** This post was inspired by AZisk — https://www.youtube.com/@AZisk — and Cole Medin — https://www.youtube.com/@ColeMedin
 
 **Addendum — Dec 15, 2026:** The depth table now goes all the way to the top of the window. In a dedicated run against the live production server, one slot was filled to ~128K tokens (129,209 total by the end) and measured with five follow-up turns at depth: **131.8 ± 3.8 tok/s decode** — about 84% of the short-context solo rate, with no KV-streaming overflow and no additional VRAM (flat 11,014 MiB). Prefill of a fresh ~118K prompt ran at ~3,066 tok/s (~39 s to first token). The full run — fill stages, per-turn numbers, and the raw results file — is in [bench/BENCH.md](../bench/BENCH.md).
+
+**Part 2 — Dec 16, 2026:** The follow-up testing is published as [Part 2 — Better than 150 tok/s: 162.6 tok/s chat decode, the expert-cache curve, and speed that holds at depth](part-2.md).
