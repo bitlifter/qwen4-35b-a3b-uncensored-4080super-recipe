@@ -1,0 +1,513 @@
+{
+ "provenance": {
+  "session": "Expert-cache curve (Part A) + context-window re-measurement at cache 5120 (Part B), Dec 15, 2026",
+  "source": "Transcribed from the session audit report (means and per-cycle values as published there); not a dump of per-request raw logs. Values the report does not contain are absent rather than reconstructed.",
+  "model": "Qwen4-35B-A3B-Uncensored Q4_K_M",
+  "engine": "Strata 0.2.29 / Control 0.1.78 / engine 0.1.74",
+  "common_config": {
+   "kv": "int8",
+   "kv_resident": 8192,
+   "mtp_depth": 3,
+   "temperature": 0,
+   "token_counts": "server-reported usage over client wall-clock"
+  },
+  "production_note": "Measurement only. Production ran expert-cache 5120 before the window and was restored to exactly that config after; no adoption decision rests on this session alone (5120 adoption: see BENCH.md follow-up section)."
+ },
+ "part_a_expert_cache_curve": {
+  "protocol": {
+   "arms_mib_ascending": [
+    3100,
+    4096,
+    5120,
+    6144
+   ],
+   "cycles_per_arm": 3,
+   "restart": "fresh engine restart per cycle at the arm's --expert-cache value; only that setting changed",
+   "serving_shape": "--parallel 2, 131,072-token slots",
+   "per_cycle_sequence": [
+    "cold-engine: first request after restart, standard persona-prefix chat prompt (5,128 tokens, 192 out, 0 cached tokens confirmed) - TTFT + decode",
+    "warm-prefix: identical request immediately repeated (5,123 cached tokens confirmed) - TTFT + decode",
+    "fresh-prompt: different ~5,151-token prompt, warm engine, no shared prefix (0 cached tokens) - TTFT + decode",
+    "warm battery: structured 16-task battery (time-to-answer + score), decode at ~74K, decode at ~128K (5 follow-ups x 256 tok at depth), two-stream aggregate (two concurrent chat benches, summed follow-up means)"
+   ],
+   "extra": "6144 arm additionally repeated the dual-slot ~128K fill in cycle 3 for peak VRAM",
+   "kv_overflow": "counted from engine log per cycle and depth-bench KV-streaming flags; 0 in all cycles at all arms"
+  },
+  "means_as_published": {
+   "note": "Means of 3 cycles per arm except where footnoted. tok/s rounded to whole numbers in the report; TTFT to 3 decimals.",
+   "cold_engine_ttft_s": {
+    "3100": 2.392,
+    "4096": 2.143,
+    "5120": 1.896,
+    "6144": 1.811
+   },
+   "warm_prefix_ttft_s": {
+    "3100": 0.108,
+    "4096": 0.102,
+    "5120": 0.096,
+    "6144": 0.096,
+    "6144_note": "excludes transient cycle-2 sample 0.148"
+   },
+   "fresh_prompt_ttft_s": {
+    "3100": 2.381,
+    "4096": 2.135,
+    "5120": 1.882,
+    "6144": 1.794
+   },
+   "cold_engine_decode_tok_s": {
+    "3100": 114,
+    "4096": 112,
+    "5120": 139,
+    "6144": 144
+   },
+   "warm_prefix_decode_tok_s": {
+    "3100": 161,
+    "4096": 194,
+    "5120": 216,
+    "6144": 184
+   },
+   "fresh_prompt_decode_tok_s": {
+    "3100": 139,
+    "4096": 176,
+    "5120": 166,
+    "6144": 175,
+    "4096_note": "mean of two consistent reps (177.3, 175.2); cycle-3 dip 158.6 disclosed, all-three mean 170",
+    "6144_note": "excludes transient cycle-2 sample 127.7; replacement cycle 4 measured 169.5"
+   },
+   "structured_s_per_task": {
+    "3100": 4.26,
+    "4096": 3.38,
+    "5120": 3.17,
+    "6144": 2.97
+   },
+   "structured_score_of_16": {
+    "3100": 15,
+    "4096": 16,
+    "5120": 15,
+    "6144": 16
+   },
+   "decode_at_74k_tok_s": {
+    "3100": 134,
+    "4096": 144,
+    "5120": 160,
+    "6144": 154
+   },
+   "decode_at_128k_tok_s": {
+    "3100": 138,
+    "4096": 147,
+    "5120": 154,
+    "6144": 157
+   },
+   "two_stream_aggregate_tok_s": {
+    "3100": 122,
+    "4096": 143,
+    "5120": 159,
+    "6144": null,
+    "6144_note": "bimodal across 4 cycles - clusters ~164 (161.4, 165.9) and ~137 (136.0, 137.3); no mean published"
+   },
+   "mtp_acceptance_pct": {
+    "at_74k": {
+     "3100": 55.6,
+     "4096": 54.5,
+     "5120": 58.7,
+     "6144": 53.4
+    },
+    "at_128k": {
+     "3100": 57.9,
+     "4096": 57.1,
+     "5120": 55.4,
+     "6144": 56.4
+    }
+   },
+   "kv_overflow_all_cycles": {
+    "3100": 0,
+    "4096": 0,
+    "5120": 0,
+    "6144": 0
+   }
+  },
+  "per_cycle_values": {
+   "note": "Cycle order as run. 6144 cycle 4 is the replacement cycle run after the cycle-2 transient (see anomalies); it is listed separately, not folded silently into the triples.",
+   "cold_engine_ttft_s": {
+    "3100": [
+     2.392,
+     2.39,
+     2.393
+    ],
+    "4096": [
+     2.136,
+     2.151,
+     2.143
+    ],
+    "5120": [
+     1.893,
+     1.9,
+     1.895
+    ],
+    "6144": [
+     1.807,
+     1.806,
+     1.81
+    ]
+   },
+   "warm_prefix_ttft_s": {
+    "3100": [
+     0.107,
+     0.107,
+     0.109
+    ],
+    "4096": [
+     0.101,
+     0.103,
+     0.101
+    ],
+    "5120": [
+     0.096,
+     0.097,
+     0.096
+    ],
+    "6144": [
+     0.097,
+     0.148,
+     0.095
+    ]
+   },
+   "fresh_prompt_ttft_s": {
+    "3100": [
+     2.38,
+     2.383,
+     2.381
+    ],
+    "4096": [
+     2.129,
+     2.137,
+     2.14
+    ],
+    "5120": [
+     1.88,
+     1.883,
+     1.883
+    ],
+    "6144": [
+     1.797,
+     1.795,
+     1.791
+    ]
+   },
+   "cold_engine_decode_tok_s": {
+    "3100": [
+     114.9,
+     114.9,
+     111.7
+    ],
+    "4096": [
+     108.5,
+     113.4,
+     112.8
+    ],
+    "5120": [
+     139.5,
+     137.5,
+     139.2
+    ],
+    "6144": [
+     143.6,
+     144.3,
+     144.1
+    ]
+   },
+   "warm_prefix_decode_tok_s": {
+    "3100": [
+     161.3,
+     161.1,
+     160.8
+    ],
+    "4096": [
+     194.0,
+     194.0,
+     194.2
+    ],
+    "5120": [
+     216.8,
+     215.8,
+     215.8
+    ],
+    "6144": [
+     184.1,
+     184.5,
+     184.5
+    ]
+   },
+   "fresh_prompt_decode_tok_s": {
+    "3100": [
+     140.2,
+     140.6,
+     135.6
+    ],
+    "4096": [
+     177.3,
+     175.2,
+     158.6
+    ],
+    "5120": [
+     166.8,
+     166.1,
+     165.6
+    ],
+    "6144": [
+     176.6,
+     127.7,
+     177.3
+    ]
+   },
+   "structured_s_per_task": {
+    "3100": [
+     4.23,
+     4.25,
+     4.29
+    ],
+    "4096": [
+     3.38,
+     3.37,
+     3.38
+    ],
+    "5120": [
+     3.17,
+     3.18,
+     3.15
+    ],
+    "6144": [
+     2.97,
+     2.96,
+     2.98
+    ]
+   },
+   "structured_score_of_16": {
+    "3100": [
+     15,
+     15,
+     15
+    ],
+    "4096": [
+     16,
+     16,
+     16
+    ],
+    "5120": [
+     15,
+     15,
+     15
+    ],
+    "6144": [
+     16,
+     16,
+     16
+    ]
+   },
+   "decode_at_74k_tok_s": {
+    "3100": [
+     134.9,
+     130.0,
+     136.3
+    ],
+    "4096": [
+     140.8,
+     146.1,
+     146.1
+    ],
+    "5120": [
+     159.5,
+     160.1,
+     159.3
+    ],
+    "6144": [
+     153.9,
+     153.8,
+     153.9
+    ]
+   },
+   "decode_at_128k_tok_s": {
+    "3100": [
+     137.5,
+     137.6,
+     137.4
+    ],
+    "4096": [
+     148.5,
+     150.0,
+     142.9
+    ],
+    "5120": [
+     153.6,
+     155.0,
+     153.9
+    ],
+    "6144": [
+     157.6,
+     156.8,
+     157.4
+    ]
+   },
+   "two_stream_aggregate_tok_s": {
+    "3100": [
+     121.9,
+     121.8,
+     122.8
+    ],
+    "4096": [
+     144.3,
+     141.9,
+     142.8
+    ],
+    "5120": [
+     159.0,
+     159.4,
+     157.4
+    ],
+    "6144": [
+     161.4,
+     136.0,
+     165.9
+    ]
+   },
+   "6144_replacement_cycle_4": {
+    "cold_engine_ttft_s": 1.82,
+    "warm_prefix_ttft_s": 0.096,
+    "fresh_prompt_ttft_s": 1.798,
+    "cold_engine_decode_tok_s": 143.9,
+    "warm_prefix_decode_tok_s": 184.7,
+    "fresh_prompt_decode_tok_s": 169.5,
+    "structured_s_per_task": 2.99,
+    "structured_score_of_16": 16,
+    "decode_at_74k_tok_s": 153.6,
+    "decode_at_128k_tok_s": 157.3,
+    "two_stream_aggregate_tok_s": 137.3
+   }
+  },
+  "anomalies": [
+   {
+    "id": "6144-cycle2-transient",
+    "finding": "Fresh decode 127.7 (vs 176.6/177.3), warm TTFT 0.148 (vs 0.097/0.095), two-stream 136.0, while the same cycle's long tests stayed in line - signature of brief contention on short single-sample measurements. Replacement cycle 4 landed in line (fresh decode 169.5, warm TTFT 0.096). Cycle-2 fresh-decode and warm-TTFT values excluded from those means and retained above, not silently dropped."
+   },
+   {
+    "id": "6144-two-stream-bimodal",
+    "finding": "Across 4 cycles two-stream splits 161.4/165.9 vs 136.0/137.3; no other arm shows this (triples span <=1%). Plausible mechanism is VRAM pressure (dual-fill peak 15,642 MiB, 734 MiB headroom) interacting with cache state - a hypothesis; saved data does not isolate it. No mean published for this cell."
+   },
+   {
+    "id": "4096-cycle3-fresh-decode-dip",
+    "finding": "158.6 vs 177.3/175.2 (-10%), isolated, every other cycle-3 test at 4096 in line. Published mean 176 is the two consistent reps; all-three mean would be 170."
+   },
+   {
+    "id": "5120-peaks",
+    "finding": "Warm-prefix decode (216 vs 184 at 6144) and ~74K decode (160 vs 154) peak at 5120 in every cycle - real effects in this measurement, not noise; no mechanism established."
+   }
+  ],
+  "dual_fill_6144_cycle3": {
+   "both_slots_filled_to_tokens_approx": 127700,
+   "followups_completed": "both 256-token follow-ups",
+   "peak_vram_mib": 15642,
+   "card_capacity_mib": 16376,
+   "headroom_mib": 734,
+   "kv_overflow": 0,
+   "error_lines": 0
+  }
+ },
+ "part_b_context_windows_at_cache_5120": {
+  "protocol": {
+   "expert_cache_mib": 5120,
+   "parallel": 1,
+   "only_max_context_changed": true,
+   "windows_tokens": [
+    262144,
+    524288,
+    1048576
+   ],
+   "per_window": "restart, load check, cold-engine + warm-prefix TTFT on the standard prompt, then 3 reps of staged fill toward the window with a planted codename, 5 follow-ups at depth, retrieval probe; bench aborts a fill if host MemAvailable < 6 GiB; peak VRAM and host RAM sampled at 1 Hz"
+  },
+  "windows": [
+   {
+    "window_tokens": 262144,
+    "load": "OK, ~40 s",
+    "cold_engine_ttft_s": 1.708,
+    "warm_prefix_ttft_s": 0.097,
+    "cold_engine_decode_tok_s": 134.8,
+    "warm_prefix_decode_tok_s": 188.4,
+    "depth_reached_tokens": 258287,
+    "decode_at_depth_reps_tok_s": [
+     138.1,
+     147.1,
+     138.8
+    ],
+    "decode_at_depth_mean_tok_s": 141,
+    "retrieval": "3/3 pass",
+    "kv_overflow": 0,
+    "peak_vram_mib": 14400,
+    "min_mem_available_mib": 31077,
+    "engine_rss_at_load_mib": 39365
+   },
+   {
+    "window_tokens": 524288,
+    "load": "OK, ~45 s",
+    "cold_engine_ttft_s": 1.757,
+    "warm_prefix_ttft_s": 0.173,
+    "warm_prefix_ttft_note": "single sample, elevated vs other windows (~0.10 s); one warm-prefix repeat per window by design",
+    "cold_engine_decode_tok_s": 118.8,
+    "warm_prefix_decode_tok_s": 148.0,
+    "depth_reached_tokens": 520321,
+    "decode_at_depth_reps_tok_s": [
+     124.7,
+     122.9,
+     115.3
+    ],
+    "decode_at_depth_mean_tok_s": 121,
+    "retrieval": "3/3 pass",
+    "kv_overflow": 0,
+    "peak_vram_mib": 14798,
+    "min_mem_available_mib": 21742,
+    "engine_rss_at_load_mib": 42753
+   },
+   {
+    "window_tokens": 1048576,
+    "load": "OK, ~570 s",
+    "cold_engine_ttft_s": 1.887,
+    "warm_prefix_ttft_s": 0.108,
+    "cold_engine_decode_tok_s": 103.6,
+    "warm_prefix_decode_tok_s": 170.3,
+    "depth_reached_tokens": 1044271,
+    "decode_at_depth_reps_tok_s": [
+     103.6,
+     99.8
+    ],
+    "decode_at_depth_mean_tok_s": 102,
+    "decode_at_depth_n": 2,
+    "retrieval": "2/2 at depth",
+    "kv_overflow": 0,
+    "peak_vram_mib": 15594,
+    "min_mem_available_mib": 5664,
+    "engine_rss_at_load_mib": 48592,
+    "rep3_aborted_fill": {
+     "aborted_at_tokens": 58291,
+     "reason": "bench RAM guard: MemAvailable 5.9 GiB < 6.0 GiB floor",
+     "mem_available_gib_after_rep1": 27.5,
+     "mem_available_gib_after_rep2": 16.0,
+     "window_min_mem_available_gib": 5.5,
+     "mechanism": "server-side conversation cache retains each deep conversation in host RAM; repeated ~1M-token conversations exhaust the 64 GiB guest RAM cap",
+     "excluded": "rep 3 shallow-context numbers excluded from depth mean; its retrieval pass at 58K not counted as a depth pass"
+    }
+   }
+  ],
+  "cross_check_vs_3100_ceiling_session": {
+   "256k_decode_at_depth_tok_s": {
+    "cache_3100": "120.0 +/- 6.6",
+    "cache_5120": 141,
+    "delta": "+18%"
+   },
+   "512k_decode_at_depth_tok_s": {
+    "cache_3100": "108.8 +/- 3.8",
+    "cache_5120": 121,
+    "delta": "+11%"
+   },
+   "note": "Direction/magnitude match Part A's cache effect at depth (5120 vs 3100: +12% at ~128K); sessions corroborate rather than contradict."
+  }
+ }
+}

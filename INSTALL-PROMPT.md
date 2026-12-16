@@ -98,7 +98,7 @@ Fetch and hash-verify, in this order (see PROVENANCE.md for sources):
 1. Install the recipe's `config/profile-tuned.json` as the serving
    profile, adjusting only the filesystem paths to where you placed the
    files in Phase 2. **Do not change values.** The load-bearing ones:
-   `--expert-cache 3100`, `--prefill 8192`, `--kv int8`,
+   `--expert-cache 5120`, `--prefill 8192`, `--kv int8`,
    `--kv-resident 8192`, `--max-context 131072`, `--pool-workers 4`,
    and the profile fields `qwen4_mtp_mode: "on"`, `qwen4_mtp_spec: 3`,
    `drafting: "off"`, `thinking: "off"`, vision with `gpu: false`.
@@ -117,7 +117,7 @@ Fetch and hash-verify, in this order (see PROVENANCE.md for sources):
    profile), not on 8080. Confirm `GET /health` returns ok with
    `"images": true`, `GET /v1/models` lists
    `qwen4-35b-a3b-custom-production-q4-k-m`, and `nvidia-smi` shows
-   ~10.9 GB VRAM used. Confirm the running engine binary path contains
+   ~14.8 GB VRAM used (the adopted 5120 MiB expert-cache shape). Confirm the running engine binary path contains
    `0.1.74`. If any of these differ, STOP and show me.
 
 ## Phase 4 — Verification bench
@@ -132,14 +132,14 @@ python3 bench/bench.py --base-url http://127.0.0.1:18081/v1 --streams 2
 Expected on a 4080 Super (see bench/BENCH.md for methodology):
 - Solo chat decode in the **~130–160 tok/s** band (controlled-bench shape
   ~130–148; realistic long-prefix traffic up to ~157).
-- Two-stream: roughly **45–60 tok/s per stream**, aggregate above solo.
+- Two-stream: roughly **45–60 tok/s per stream** (~104 tok/s aggregate measured live — below the solo rate; the slots timeshare one GPU).
 - No `OVERFLOW` lines in the engine log during a long-context run.
 - Greedy sanity: ask it the capital of France and a two-step discount
   problem ($80 jacket, 25% off, then 10% off → $54) — answers must be
   correct and coherent.
 
 If decode is more than ~15% below the band, STOP and diagnose with me
-(check in this order: engine really 0.1.74? expert-cache really 3100?
+(check in this order: engine really 0.1.74? expert-cache really 5120?
 NUMA pinning actually applied? PCIe link width/generation from the
 pre-flight? another process holding VRAM?) — do not tune values at random.
 

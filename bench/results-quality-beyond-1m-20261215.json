@@ -1,0 +1,1946 @@
+{
+  "started_utc": "2026-12-15T15:33:28Z",
+  "ram_available_gib_at_start": 17.177720069885254,
+  "distinct_records_generated": 18382,
+  "phase1_fill": {
+    "stages": [
+      {
+        "stage": 1,
+        "planted_keys": [
+          "N1",
+          "S1a"
+        ],
+        "prompt_tokens": 62715,
+        "completion_tokens": 192,
+        "ttft_s": 20.017210245132446,
+        "total_s": 21.929429054260254,
+        "context_after": 62907,
+        "ram_avail_gib_before": 17.17765522003174
+      },
+      {
+        "stage": 2,
+        "planted_keys": [
+          "N2"
+        ],
+        "prompt_tokens": 120906,
+        "completion_tokens": 192,
+        "ttft_s": 21.08213448524475,
+        "total_s": 22.57954978942871,
+        "context_after": 121098,
+        "ram_avail_gib_before": 17.165648460388184
+      },
+      {
+        "stage": 3,
+        "planted_keys": [
+          "S2a"
+        ],
+        "prompt_tokens": 179256,
+        "completion_tokens": 192,
+        "ttft_s": 22.429301738739014,
+        "total_s": 24.079479455947876,
+        "context_after": 179448,
+        "ram_avail_gib_before": 16.9710111618042
+      },
+      {
+        "stage": 4,
+        "planted_keys": [],
+        "prompt_tokens": 237283,
+        "completion_tokens": 192,
+        "ttft_s": 23.718645811080933,
+        "total_s": 25.291906595230103,
+        "context_after": 237475,
+        "ram_avail_gib_before": 16.77951717376709
+      },
+      {
+        "stage": 5,
+        "planted_keys": [
+          "N3"
+        ],
+        "prompt_tokens": 295337,
+        "completion_tokens": 192,
+        "ttft_s": 25.11911368370056,
+        "total_s": 26.821775913238525,
+        "context_after": 295529,
+        "ram_avail_gib_before": 16.76960277557373
+      },
+      {
+        "stage": 6,
+        "planted_keys": [
+          "D1@0.3"
+        ],
+        "prompt_tokens": 353316,
+        "completion_tokens": 192,
+        "ttft_s": 26.338623046875,
+        "total_s": 27.941113471984863,
+        "context_after": 353508,
+        "ram_avail_gib_before": 16.761693954467773
+      },
+      {
+        "stage": 7,
+        "planted_keys": [],
+        "prompt_tokens": 411414,
+        "completion_tokens": 192,
+        "ttft_s": 27.669621229171753,
+        "total_s": 29.315159797668457,
+        "context_after": 411606,
+        "ram_avail_gib_before": 16.754952430725098
+      },
+      {
+        "stage": 8,
+        "planted_keys": [],
+        "prompt_tokens": 469237,
+        "completion_tokens": 192,
+        "ttft_s": 28.993431329727173,
+        "total_s": 30.648766040802002,
+        "context_after": 469429,
+        "ram_avail_gib_before": 16.74651527404785
+      },
+      {
+        "stage": 9,
+        "planted_keys": [
+          "N4"
+        ],
+        "prompt_tokens": 527308,
+        "completion_tokens": 192,
+        "ttft_s": 30.481112957000732,
+        "total_s": 31.97272562980652,
+        "context_after": 527500,
+        "ram_avail_gib_before": 16.701011657714844
+      },
+      {
+        "stage": 10,
+        "planted_keys": [
+          "T1"
+        ],
+        "prompt_tokens": 585435,
+        "completion_tokens": 192,
+        "ttft_s": 32.05189371109009,
+        "total_s": 33.48363137245178,
+        "context_after": 585627,
+        "ram_avail_gib_before": 16.717443466186523
+      },
+      {
+        "stage": 11,
+        "planted_keys": [
+          "D1@0.6"
+        ],
+        "prompt_tokens": 643486,
+        "completion_tokens": 192,
+        "ttft_s": 33.4826397895813,
+        "total_s": 35.016151666641235,
+        "context_after": 643678,
+        "ram_avail_gib_before": 16.711243629455566
+      },
+      {
+        "stage": 12,
+        "planted_keys": [],
+        "prompt_tokens": 701481,
+        "completion_tokens": 192,
+        "ttft_s": 34.865031003952026,
+        "total_s": 36.34212255477905,
+        "context_after": 701673,
+        "ram_avail_gib_before": 16.711079597473145
+      },
+      {
+        "stage": 13,
+        "planted_keys": [],
+        "prompt_tokens": 759360,
+        "completion_tokens": 192,
+        "ttft_s": 36.187859773635864,
+        "total_s": 37.882150650024414,
+        "context_after": 759552,
+        "ram_avail_gib_before": 16.70364475250244
+      },
+      {
+        "stage": 14,
+        "planted_keys": [
+          "N5"
+        ],
+        "prompt_tokens": 817475,
+        "completion_tokens": 192,
+        "ttft_s": 37.71117186546326,
+        "total_s": 39.27894473075867,
+        "context_after": 817667,
+        "ram_avail_gib_before": 16.682637214660645
+      },
+      {
+        "stage": 15,
+        "planted_keys": [
+          "S2b"
+        ],
+        "prompt_tokens": 875396,
+        "completion_tokens": 192,
+        "ttft_s": 39.0127432346344,
+        "total_s": 40.522674798965454,
+        "context_after": 875588,
+        "ram_avail_gib_before": 16.668746948242188
+      },
+      {
+        "stage": 16,
+        "planted_keys": [
+          "S1b"
+        ],
+        "prompt_tokens": 933345,
+        "completion_tokens": 192,
+        "ttft_s": 40.73526978492737,
+        "total_s": 42.337735414505005,
+        "context_after": 933537,
+        "ram_avail_gib_before": 16.65644073486328
+      },
+      {
+        "stage": 17,
+        "planted_keys": [
+          "N6"
+        ],
+        "prompt_tokens": 991482,
+        "completion_tokens": 192,
+        "ttft_s": 42.21207880973816,
+        "total_s": 43.801427364349365,
+        "context_after": 991674,
+        "ram_avail_gib_before": 16.641064643859863
+      },
+      {
+        "stage": 18,
+        "planted_keys": [
+          "N7"
+        ],
+        "prompt_tokens": 1039869,
+        "completion_tokens": 192,
+        "ttft_s": 34.27936577796936,
+        "total_s": 35.97613739967346,
+        "context_after": 1040061,
+        "ram_avail_gib_before": 16.645259857177734
+      }
+    ],
+    "wall_s": 585.4651727676392,
+    "depth_reached": 1040061,
+    "aborted": null
+  },
+  "phase1_context": 1040061,
+  "battery_phase1": [
+    {
+      "id": "N1",
+      "category": "recall",
+      "question": "In the reference material, what is the archive passphrase for Project LANTERN? Reply with exactly the passphrase and nothing else.",
+      "expected": "Copper-Badger-417",
+      "answer_verbatim": "Copper-Badger-417",
+      "score": "exact",
+      "prompt_tokens": 1040098,
+      "ttft_s": 0.95609450340271,
+      "total_s": 1.0844762325286865,
+      "completion_tokens": 10,
+      "needle_pos_frac_at_query": 0.0,
+      "needle_tokens_after": 1040093
+    },
+    {
+      "id": "N2",
+      "category": "recall",
+      "question": "In the reference material, to which city did Mirela Voss move her studio? Reply with exactly the city name and nothing else.",
+      "expected": "Dunmore",
+      "answer_verbatim": "Dunmore",
+      "score": "exact",
+      "prompt_tokens": 1040147,
+      "ttft_s": 0.9382338523864746,
+      "total_s": 0.965878963470459,
+      "completion_tokens": 4,
+      "needle_pos_frac_at_query": 0.0605,
+      "needle_tokens_after": 977229
+    },
+    {
+      "id": "N3",
+      "category": "recall",
+      "question": "In the reference material, what budget in dollars was allocated to the Helios Bridge survey? Reply with exactly the number and nothing else.",
+      "expected": "284500",
+      "answer_verbatim": "284500",
+      "score": "exact",
+      "prompt_tokens": 1040189,
+      "ttft_s": 1.1217224597930908,
+      "total_s": 1.1950037479400635,
+      "completion_tokens": 7,
+      "needle_pos_frac_at_query": 0.2283,
+      "needle_tokens_after": 802706
+    },
+    {
+      "id": "N4",
+      "category": "recall",
+      "question": "In the reference material, what is the access code for the Westmere tide station? Reply with exactly the code and nothing else.",
+      "expected": "GULL-2093",
+      "answer_verbatim": "GULL-2093",
+      "score": "exact",
+      "prompt_tokens": 1040233,
+      "ttft_s": 0.7893657684326172,
+      "total_s": 0.8682966232299805,
+      "completion_tokens": 8,
+      "needle_pos_frac_at_query": 0.4513,
+      "needle_tokens_after": 570797
+    },
+    {
+      "id": "N5",
+      "category": "recall",
+      "question": "In the reference material, to which town did Henrik Sander retire? Reply with exactly the town name and nothing else.",
+      "expected": "Selvik",
+      "answer_verbatim": "Selvik",
+      "score": "exact",
+      "prompt_tokens": 1040276,
+      "ttft_s": 0.7791116237640381,
+      "total_s": 0.8005867004394531,
+      "completion_tokens": 3,
+      "needle_pos_frac_at_query": 0.7302,
+      "needle_tokens_after": 280712
+    },
+    {
+      "id": "N6",
+      "category": "recall",
+      "question": "In the reference material, what budget in dollars was allocated to the Porto Lume breakwater repair? Reply with exactly the number and nothing else.",
+      "expected": "631750",
+      "answer_verbatim": "631750",
+      "score": "exact",
+      "prompt_tokens": 1040319,
+      "ttft_s": 0.8427655696868896,
+      "total_s": 0.8888537883758545,
+      "completion_tokens": 7,
+      "needle_pos_frac_at_query": 0.8974,
+      "needle_tokens_after": 106774
+    },
+    {
+      "id": "N7",
+      "category": "recall",
+      "question": "In the reference material, what is the archive passphrase for Project FABLE? Reply with exactly the passphrase and nothing else.",
+      "expected": "Velvet-Heron-88",
+      "answer_verbatim": "Velvet-Heron-88",
+      "score": "exact",
+      "prompt_tokens": 1040361,
+      "ttft_s": 0.7796576023101807,
+      "total_s": 0.8627274036407471,
+      "completion_tokens": 8,
+      "needle_pos_frac_at_query": 0.9532,
+      "needle_tokens_after": 48680
+    },
+    {
+      "id": "D1",
+      "category": "distractor",
+      "question": "In the reference material, what budget in dollars was allocated to Project Kestrel South? Reply with exactly the number and nothing else.",
+      "expected": "226900",
+      "sibling": "141200",
+      "answer_verbatim": "226900",
+      "score": "exact",
+      "prompt_tokens": 1040407,
+      "ttft_s": 0.8038573265075684,
+      "total_s": 0.8707370758056641,
+      "completion_tokens": 7
+    },
+    {
+      "id": "D1",
+      "category": "distractor",
+      "question": "In the reference material, what budget in dollars was allocated to Project Kestrel North? Reply with exactly the number and nothing else.",
+      "expected": "141200",
+      "sibling": "226900",
+      "answer_verbatim": "141200",
+      "score": "exact",
+      "prompt_tokens": 1040452,
+      "ttft_s": 0.7873988151550293,
+      "total_s": 0.8307504653930664,
+      "completion_tokens": 7
+    },
+    {
+      "id": "S1",
+      "category": "synthesis",
+      "question": "The reference material gives the number of crates of lamp oil stored at the north depot and at the south depot in Brackenford. Add the two numbers together. Think briefly, then give the final answer on the last line exactly as 'ANSWER: <number>'.",
+      "expected": "2251",
+      "answer_verbatim": "The north depot at Brackenford stored 1284 crates of lamp oil, and the south depot at Brackenford stored 967 crates. Adding these: 1284 + 967 = 2251.\n\nANSWER: 2251",
+      "score": "correct",
+      "prompt_tokens": 1040523,
+      "ttft_s": 1.004662036895752,
+      "total_s": 1.5057990550994873,
+      "completion_tokens": 63,
+      "fact_separation_tokens": 875588
+    },
+    {
+      "id": "S2",
+      "category": "synthesis",
+      "question": "The reference material gives the first half and the second half of the harbour vault code in two different places. Combine them with a single hyphen between the halves. Think briefly, then give the final answer on the last line exactly as 'ANSWER: <code>'.",
+      "expected": "TIDAL-88-ORCHID-13",
+      "answer_verbatim": "The first half of the harbour vault code is 'TIDAL-88' and the second half is 'ORCHID-13'. Joining them with a single hyphen:\n\nANSWER: TIDAL-88-ORCHID-13",
+      "score": "correct",
+      "prompt_tokens": 1040650,
+      "ttft_s": 0.9875953197479248,
+      "total_s": 1.4350152015686035,
+      "completion_tokens": 57,
+      "fact_separation_tokens": 696569
+    },
+    {
+      "id": "T1",
+      "category": "table",
+      "question": "In the orchard harvest table in the reference material, which orchard harvested the second-largest amount of apples? Reply with exactly the orchard name and nothing else.",
+      "expected": "Elder Fen",
+      "answer_verbatim": "Elder Fen orchard",
+      "score": "exact",
+      "prompt_tokens": 1040751,
+      "ttft_s": 0.9050984382629395,
+      "total_s": 0.9814481735229492,
+      "completion_tokens": 6,
+      "needle_pos_frac_at_query": 0.5069,
+      "needle_tokens_after": 513242
+    }
+  ],
+  "cold_phase1": {
+    "question": "In the reference material, what is the access code for the Westmere tide station? Reply with exactly the code and nothing else.",
+    "expected": "GULL-2093",
+    "answer_verbatim": "GULL-2093",
+    "score": "exact",
+    "prompt_tokens": 1040794,
+    "ttft_s": 520.1844992637634,
+    "total_s": 520.2571384906769,
+    "completion_tokens": 8,
+    "note": "single-shot, nonce prefix defeats conversation cache; verify reused~0 in engine log",
+    "warm_comparison": {
+      "ttft_s": 0.7893657684326172,
+      "total_s": 0.8682966232299805,
+      "score": "exact"
+    }
+  },
+  "phase2_fill": {
+    "stages": [
+      {
+        "stage": 1,
+        "planted_keys": [],
+        "prompt_tokens": 1098597,
+        "completion_tokens": 192,
+        "ttft_s": 48.688764572143555,
+        "total_s": 50.85006284713745,
+        "context_after": 1098789,
+        "ram_avail_gib_before": 7.265860557556152
+      },
+      {
+        "stage": 2,
+        "planted_keys": [],
+        "prompt_tokens": 1157046,
+        "completion_tokens": 192,
+        "ttft_s": 46.97398400306702,
+        "total_s": 48.77400326728821,
+        "context_after": 1157238,
+        "ram_avail_gib_before": 7.485298156738281
+      },
+      {
+        "stage": 3,
+        "planted_keys": [
+          "S3a",
+          "N8"
+        ],
+        "prompt_tokens": 1215131,
+        "completion_tokens": 192,
+        "ttft_s": 48.90394115447998,
+        "total_s": 50.85624575614929,
+        "context_after": 1215323,
+        "ram_avail_gib_before": 7.467559814453125
+      },
+      {
+        "stage": 4,
+        "planted_keys": [],
+        "prompt_tokens": 1273110,
+        "completion_tokens": 192,
+        "ttft_s": 50.29998588562012,
+        "total_s": 52.06308603286743,
+        "context_after": 1273302,
+        "ram_avail_gib_before": 7.482000350952148
+      },
+      {
+        "stage": 5,
+        "planted_keys": [
+          "D2@0.65"
+        ],
+        "prompt_tokens": 1331100,
+        "completion_tokens": 192,
+        "ttft_s": 51.96605587005615,
+        "total_s": 54.012322425842285,
+        "context_after": 1331292,
+        "ram_avail_gib_before": 7.469159126281738
+      },
+      {
+        "stage": 6,
+        "planted_keys": [],
+        "prompt_tokens": 1388948,
+        "completion_tokens": 192,
+        "ttft_s": 53.505971908569336,
+        "total_s": 55.45687198638916,
+        "context_after": 1389140,
+        "ram_avail_gib_before": 7.796857833862305
+      },
+      {
+        "stage": 7,
+        "planted_keys": [
+          "D3@0.7"
+        ],
+        "prompt_tokens": 1446916,
+        "completion_tokens": 192,
+        "ttft_s": 55.15057039260864,
+        "total_s": 57.353121519088745,
+        "context_after": 1447108,
+        "ram_avail_gib_before": 8.096214294433594
+      },
+      {
+        "stage": 8,
+        "planted_keys": [
+          "N9"
+        ],
+        "prompt_tokens": 1504829,
+        "completion_tokens": 192,
+        "ttft_s": 56.738003730773926,
+        "total_s": 58.993542432785034,
+        "context_after": 1505021,
+        "ram_avail_gib_before": 8.24758243560791
+      },
+      {
+        "stage": 9,
+        "planted_keys": [],
+        "prompt_tokens": 1562901,
+        "completion_tokens": 192,
+        "ttft_s": 58.35530614852905,
+        "total_s": 60.630715131759644,
+        "context_after": 1563093,
+        "ram_avail_gib_before": 8.35300350189209
+      },
+      {
+        "stage": 10,
+        "planted_keys": [
+          "D2@0.8"
+        ],
+        "prompt_tokens": 1620982,
+        "completion_tokens": 192,
+        "ttft_s": 59.852599143981934,
+        "total_s": 62.40046548843384,
+        "context_after": 1621174,
+        "ram_avail_gib_before": 8.29670238494873
+      },
+      {
+        "stage": 11,
+        "planted_keys": [],
+        "prompt_tokens": 1678851,
+        "completion_tokens": 192,
+        "ttft_s": 61.228029012680054,
+        "total_s": 63.40677857398987,
+        "context_after": 1679043,
+        "ram_avail_gib_before": 8.291281700134277
+      },
+      {
+        "stage": 12,
+        "planted_keys": [],
+        "prompt_tokens": 1736846,
+        "completion_tokens": 192,
+        "ttft_s": 62.84760570526123,
+        "total_s": 64.88989686965942,
+        "context_after": 1737038,
+        "ram_avail_gib_before": 8.287532806396484
+      },
+      {
+        "stage": 13,
+        "planted_keys": [
+          "D3@0.88"
+        ],
+        "prompt_tokens": 1794875,
+        "completion_tokens": 192,
+        "ttft_s": 64.41957402229309,
+        "total_s": 66.67276406288147,
+        "context_after": 1795067,
+        "ram_avail_gib_before": 8.284114837646484
+      },
+      {
+        "stage": 14,
+        "planted_keys": [
+          "N10"
+        ],
+        "prompt_tokens": 1852925,
+        "completion_tokens": 192,
+        "ttft_s": 65.98850274085999,
+        "total_s": 68.35552930831909,
+        "context_after": 1853117,
+        "ram_avail_gib_before": 8.280435562133789
+      },
+      {
+        "stage": 15,
+        "planted_keys": [],
+        "prompt_tokens": 1910794,
+        "completion_tokens": 192,
+        "ttft_s": 67.42662692070007,
+        "total_s": 69.82504963874817,
+        "context_after": 1910986,
+        "ram_avail_gib_before": 8.278863906860352
+      },
+      {
+        "stage": 16,
+        "planted_keys": [
+          "S3b"
+        ],
+        "prompt_tokens": 1968885,
+        "completion_tokens": 192,
+        "ttft_s": 69.18095660209656,
+        "total_s": 71.40612554550171,
+        "context_after": 1969077,
+        "ram_avail_gib_before": 8.276345252990723
+      },
+      {
+        "stage": 17,
+        "planted_keys": [
+          "N11"
+        ],
+        "prompt_tokens": 1999827,
+        "completion_tokens": 192,
+        "ttft_s": 37.16780996322632,
+        "total_s": 39.551562786102295,
+        "context_after": 2000019,
+        "ram_avail_gib_before": 8.25554084777832
+      }
+    ],
+    "wall_s": 995.6982305049896,
+    "depth_reached": 2000019,
+    "aborted": null
+  },
+  "phase2_context": 2000019,
+  "battery_phase2": [
+    {
+      "id": "N1",
+      "category": "recall",
+      "question": "In the reference material, what is the archive passphrase for Project LANTERN? Reply with exactly the passphrase and nothing else.",
+      "expected": "Copper-Badger-417",
+      "answer_verbatim": "Copper-Badger-417",
+      "score": "exact",
+      "prompt_tokens": 2000056,
+      "ttft_s": 1.5986952781677246,
+      "total_s": 1.8332743644714355,
+      "completion_tokens": 10,
+      "needle_pos_frac_at_query": 0.0,
+      "needle_tokens_after": 2000051
+    },
+    {
+      "id": "N2",
+      "category": "recall",
+      "question": "In the reference material, to which city did Mirela Voss move her studio? Reply with exactly the city name and nothing else.",
+      "expected": "Dunmore",
+      "answer_verbatim": "Dunmore",
+      "score": "exact",
+      "prompt_tokens": 2000105,
+      "ttft_s": 1.5146851539611816,
+      "total_s": 1.5755469799041748,
+      "completion_tokens": 4,
+      "needle_pos_frac_at_query": 0.0315,
+      "needle_tokens_after": 1937187
+    },
+    {
+      "id": "N3",
+      "category": "recall",
+      "question": "In the reference material, what budget in dollars was allocated to the Helios Bridge survey? Reply with exactly the number and nothing else.",
+      "expected": "284500",
+      "answer_verbatim": "284500",
+      "score": "exact",
+      "prompt_tokens": 2000147,
+      "ttft_s": 1.4042150974273682,
+      "total_s": 1.5152649879455566,
+      "completion_tokens": 7,
+      "needle_pos_frac_at_query": 0.1187,
+      "needle_tokens_after": 1762664
+    },
+    {
+      "id": "N4",
+      "category": "recall",
+      "question": "In the reference material, what is the access code for the Westmere tide station? Reply with exactly the code and nothing else.",
+      "expected": "GULL-2093",
+      "answer_verbatim": "GULL-2093",
+      "score": "exact",
+      "prompt_tokens": 2000191,
+      "ttft_s": 1.3552968502044678,
+      "total_s": 1.4601612091064453,
+      "completion_tokens": 8,
+      "needle_pos_frac_at_query": 0.2347,
+      "needle_tokens_after": 1530755
+    },
+    {
+      "id": "N5",
+      "category": "recall",
+      "question": "In the reference material, to which town did Henrik Sander retire? Reply with exactly the town name and nothing else.",
+      "expected": "Selvik",
+      "answer_verbatim": "Selvik",
+      "score": "exact",
+      "prompt_tokens": 2000234,
+      "ttft_s": 1.3785343170166016,
+      "total_s": 1.4322052001953125,
+      "completion_tokens": 3,
+      "needle_pos_frac_at_query": 0.3797,
+      "needle_tokens_after": 1240670
+    },
+    {
+      "id": "N6",
+      "category": "recall",
+      "question": "In the reference material, what budget in dollars was allocated to the Porto Lume breakwater repair? Reply with exactly the number and nothing else.",
+      "expected": "631750",
+      "answer_verbatim": "631750",
+      "score": "exact",
+      "prompt_tokens": 2000277,
+      "ttft_s": 1.389223575592041,
+      "total_s": 1.4749178886413574,
+      "completion_tokens": 7,
+      "needle_pos_frac_at_query": 0.4667,
+      "needle_tokens_after": 1066732
+    },
+    {
+      "id": "N7",
+      "category": "recall",
+      "question": "In the reference material, what is the archive passphrase for Project FABLE? Reply with exactly the passphrase and nothing else.",
+      "expected": "Velvet-Heron-88",
+      "answer_verbatim": "Velvet-Heron-88",
+      "score": "exact",
+      "prompt_tokens": 2000319,
+      "ttft_s": 1.3336870670318604,
+      "total_s": 1.4343757629394531,
+      "completion_tokens": 8,
+      "needle_pos_frac_at_query": 0.4958,
+      "needle_tokens_after": 1008638
+    },
+    {
+      "id": "N8",
+      "category": "recall",
+      "question": "In the reference material, what is the calibration word for the Kalkvik sound survey? Reply with exactly the word and nothing else.",
+      "expected": "UMBRELLA-FROST-12",
+      "answer_verbatim": "UMBRELLA-FROST-12",
+      "score": "exact",
+      "prompt_tokens": 2000365,
+      "ttft_s": 1.3498966693878174,
+      "total_s": 1.5091259479522705,
+      "completion_tokens": 11,
+      "needle_pos_frac_at_query": 0.5785,
+      "needle_tokens_after": 843123
+    },
+    {
+      "id": "N9",
+      "category": "recall",
+      "question": "In the reference material, what fee in dollars was the Selby Strand ferry concession awarded for? Reply with exactly the number and nothing else.",
+      "expected": "89400",
+      "answer_verbatim": "89400",
+      "score": "exact",
+      "prompt_tokens": 2000415,
+      "ttft_s": 1.3880541324615479,
+      "total_s": 1.442983865737915,
+      "completion_tokens": 6,
+      "needle_pos_frac_at_query": 0.7234,
+      "needle_tokens_after": 553298
+    },
+    {
+      "id": "N10",
+      "category": "recall",
+      "question": "In the reference material, in which town did Alma Brandt open her new loft? Reply with exactly the town name and nothing else.",
+      "expected": "Auerbach",
+      "answer_verbatim": "Auerbach",
+      "score": "exact",
+      "prompt_tokens": 2000459,
+      "ttft_s": 1.4052865505218506,
+      "total_s": 1.4334402084350586,
+      "completion_tokens": 4,
+      "needle_pos_frac_at_query": 0.8973,
+      "needle_tokens_after": 205381
+    },
+    {
+      "id": "N11",
+      "category": "recall",
+      "question": "In the reference material, what is the archive passphrase for Project EMBER? Reply with exactly the passphrase and nothing else.",
+      "expected": "Silent-Cobalt-730",
+      "answer_verbatim": "Silent-Cobalt-730",
+      "score": "exact",
+      "prompt_tokens": 2000498,
+      "ttft_s": 1.365900993347168,
+      "total_s": 1.4447669982910156,
+      "completion_tokens": 10,
+      "needle_pos_frac_at_query": 0.9843,
+      "needle_tokens_after": 31416
+    },
+    {
+      "id": "D1",
+      "category": "distractor",
+      "question": "In the reference material, what budget in dollars was allocated to Project Kestrel South? Reply with exactly the number and nothing else.",
+      "expected": "226900",
+      "sibling": "141200",
+      "answer_verbatim": "226900",
+      "score": "exact",
+      "prompt_tokens": 2000546,
+      "ttft_s": 1.4012479782104492,
+      "total_s": 1.4783339500427246,
+      "completion_tokens": 7
+    },
+    {
+      "id": "D1",
+      "category": "distractor",
+      "question": "In the reference material, what budget in dollars was allocated to Project Kestrel North? Reply with exactly the number and nothing else.",
+      "expected": "141200",
+      "sibling": "226900",
+      "answer_verbatim": "141200",
+      "score": "exact",
+      "prompt_tokens": 2000591,
+      "ttft_s": 1.3777377605438232,
+      "total_s": 1.4317362308502197,
+      "completion_tokens": 7
+    },
+    {
+      "id": "D2",
+      "category": "distractor",
+      "question": "In the reference material, what is Beacon Beta's radio call sign? Reply with exactly the call sign and nothing else.",
+      "expected": "BB-9082",
+      "sibling": "BA-4417",
+      "answer_verbatim": "BB-9082",
+      "score": "exact",
+      "prompt_tokens": 2000633,
+      "ttft_s": 1.3922252655029297,
+      "total_s": 1.4714503288269043,
+      "completion_tokens": 7
+    },
+    {
+      "id": "D2",
+      "category": "distractor",
+      "question": "In the reference material, what is Beacon Alpha's radio call sign? Reply with exactly the call sign and nothing else.",
+      "expected": "BA-4417",
+      "sibling": "BB-9082",
+      "answer_verbatim": "BA-4417",
+      "score": "exact",
+      "prompt_tokens": 2000675,
+      "ttft_s": 1.3460559844970703,
+      "total_s": 1.4202728271484375,
+      "completion_tokens": 7
+    },
+    {
+      "id": "D3",
+      "category": "distractor",
+      "question": "In the reference material, in which town did Tessa Lindgren settle? Reply with exactly the town name and nothing else.",
+      "expected": "Hornby",
+      "sibling": "Granby",
+      "answer_verbatim": "Granby",
+      "score": "wrong_sibling",
+      "prompt_tokens": 2000718,
+      "ttft_s": 1.3743958473205566,
+      "total_s": 1.4016082286834717,
+      "completion_tokens": 3
+    },
+    {
+      "id": "D3",
+      "category": "distractor",
+      "question": "In the reference material, in which town did Tessa Lindqvist settle? Reply with exactly the town name and nothing else.",
+      "expected": "Granby",
+      "sibling": "Hornby",
+      "answer_verbatim": "Hornby",
+      "score": "wrong_sibling",
+      "prompt_tokens": 2000758,
+      "ttft_s": 1.3551452159881592,
+      "total_s": 1.383589744567871,
+      "completion_tokens": 4
+    },
+    {
+      "id": "S1",
+      "category": "synthesis",
+      "question": "The reference material gives the number of crates of lamp oil stored at the north depot and at the south depot in Brackenford. Add the two numbers together. Think briefly, then give the final answer on the last line exactly as 'ANSWER: <number>'.",
+      "expected": "2251",
+      "answer_verbatim": "The north depot at Brackenford stored 1284 crates of lamp oil, and the south depot at Brackenford stored 967 crates. Adding these: 1284 + 967 = 2251.\n\nANSWER: 2251",
+      "score": "correct",
+      "prompt_tokens": 2000826,
+      "ttft_s": 1.6729140281677246,
+      "total_s": 2.3327174186706543,
+      "completion_tokens": 63,
+      "fact_separation_tokens": 875588
+    },
+    {
+      "id": "S2",
+      "category": "synthesis",
+      "question": "The reference material gives the first half and the second half of the harbour vault code in two different places. Combine them with a single hyphen between the halves. Think briefly, then give the final answer on the last line exactly as 'ANSWER: <code>'.",
+      "expected": "TIDAL-88-ORCHID-13",
+      "answer_verbatim": "The first half of the harbour vault code is 'TIDAL-88' and the second half is 'ORCHID-13'. Joining them with a single hyphen:\n\nANSWER: TIDAL-88-ORCHID-13",
+      "score": "correct",
+      "prompt_tokens": 2000953,
+      "ttft_s": 1.585303544998169,
+      "total_s": 2.1273295879364014,
+      "completion_tokens": 57,
+      "fact_separation_tokens": 696569
+    },
+    {
+      "id": "S3",
+      "category": "synthesis",
+      "question": "The reference material gives the bushels of barley held at the east granary and at the west granary in Valdora. Subtract the smaller number from the larger number. Think briefly, then give the final answer on the last line exactly as 'ANSWER: <number>'.",
+      "expected": "6250",
+      "answer_verbatim": "The east granary at Valdora held 45210 bushels of barley, and the west granary at Valdora held 38960 bushels. Subtracting the smaller from the larger: 45210 \u2212 38960 = 6250.\n\nANSWER: 6250",
+      "score": "correct",
+      "prompt_tokens": 2001076,
+      "ttft_s": 1.6133155822753906,
+      "total_s": 2.315603256225586,
+      "completion_tokens": 75,
+      "fact_separation_tokens": 753748
+    },
+    {
+      "id": "T1",
+      "category": "table",
+      "question": "In the orchard harvest table in the reference material, which orchard harvested the second-largest amount of apples? Reply with exactly the orchard name and nothing else.",
+      "expected": "Elder Fen",
+      "answer_verbatim": "Elder Fen orchard",
+      "score": "exact",
+      "prompt_tokens": 2001195,
+      "ttft_s": 1.6629900932312012,
+      "total_s": 1.8270349502563477,
+      "completion_tokens": 6,
+      "needle_pos_frac_at_query": 0.2636,
+      "needle_tokens_after": 1473686
+    }
+  ],
+  "cold_phase2": {
+    "question": "In the reference material, what is the access code for the Westmere tide station? Reply with exactly the code and nothing else.",
+    "expected": "GULL-2093",
+    "answer_verbatim": "GULL-2093",
+    "score": "exact",
+    "prompt_tokens": 2001238,
+    "ttft_s": 1376.444895029068,
+    "total_s": 1376.52769613266,
+    "completion_tokens": 8,
+    "note": "single-shot, nonce prefix defeats conversation cache; verify reused~0 in engine log",
+    "warm_comparison": {
+      "ttft_s": 1.3552968502044678,
+      "total_s": 1.4601612091064453,
+      "score": "exact"
+    }
+  },
+  "planted": {
+    "N1": {
+      "position_est": 15,
+      "statement": "Project LANTERN's archive passphrase is 'Copper-Badger-417'.",
+      "planted_phase": 1
+    },
+    "S1a": {
+      "position_est": 15,
+      "statement": "The north depot at Brackenford stored 1284 crates of lamp oil at the spring count.",
+      "planted_phase": 1
+    },
+    "N2": {
+      "position_est": 62922,
+      "statement": "Mirela Voss, the cartographer, moved her studio to the city of Dunmore in 2019.",
+      "planted_phase": 1
+    },
+    "S2a": {
+      "position_est": 121113,
+      "statement": "The first half of the harbour vault code is 'TIDAL-88'.",
+      "planted_phase": 1
+    },
+    "N3": {
+      "position_est": 237490,
+      "statement": "The Helios Bridge survey was allocated a budget of 284500 dollars.",
+      "planted_phase": 1
+    },
+    "D1@0.3": {
+      "position_est": 295544,
+      "statement": "Project Kestrel North was allocated a budget of 141200 dollars.",
+      "planted_phase": 1
+    },
+    "N4": {
+      "position_est": 469444,
+      "statement": "The access code for the Westmere tide station is 'GULL-2093'.",
+      "planted_phase": 1
+    },
+    "T1": {
+      "position_est": 527515,
+      "statement": "Orchard harvest table for the autumn fair: Bramley Vale orchard harvested 812 kg of apples; Cinder Holt orchard harvested 1045 kg of apples; Dusk Meadow orchard harvested 689 kg of apples; Elder Fen orchard harvested 923 kg of apples; Foxglove Rise orchard harvested 517 kg of apples; Garnet Slope orchard harvested 764 kg of apples.",
+      "planted_phase": 1
+    },
+    "D1@0.6": {
+      "position_est": 585642,
+      "statement": "Project Kestrel South was allocated a budget of 226900 dollars.",
+      "planted_phase": 1
+    },
+    "N5": {
+      "position_est": 759567,
+      "statement": "Henrik Sander, the buoy tender, retired to the town of Selvik in 2011.",
+      "planted_phase": 1
+    },
+    "S2b": {
+      "position_est": 817682,
+      "statement": "The second half of the harbour vault code is 'ORCHID-13'.",
+      "planted_phase": 1
+    },
+    "S1b": {
+      "position_est": 875603,
+      "statement": "The south depot at Brackenford stored 967 crates of lamp oil at the spring count.",
+      "planted_phase": 1
+    },
+    "N6": {
+      "position_est": 933552,
+      "statement": "The Porto Lume breakwater repair was allocated a budget of 631750 dollars.",
+      "planted_phase": 1
+    },
+    "N7": {
+      "position_est": 991689,
+      "statement": "Project FABLE's archive passphrase is 'Velvet-Heron-88'.",
+      "planted_phase": 1
+    },
+    "S3a": {
+      "position_est": 1157253,
+      "statement": "The east granary at Valdora held 45210 bushels of barley at the autumn count.",
+      "planted_phase": 2
+    },
+    "N8": {
+      "position_est": 1157253,
+      "statement": "The calibration word for the Kalkvik sound survey is 'UMBRELLA-FROST-12'.",
+      "planted_phase": 2
+    },
+    "D2@0.65": {
+      "position_est": 1273317,
+      "statement": "Beacon Alpha's radio call sign is 'BA-4417'.",
+      "planted_phase": 2
+    },
+    "D3@0.7": {
+      "position_est": 1389155,
+      "statement": "Tessa Lindqvist, the net mender, settled in the town of Granby in 2008.",
+      "planted_phase": 2
+    },
+    "N9": {
+      "position_est": 1447123,
+      "statement": "The Selby Strand ferry concession was awarded for a fee of 89400 dollars.",
+      "planted_phase": 2
+    },
+    "D2@0.8": {
+      "position_est": 1563108,
+      "statement": "Beacon Beta's radio call sign is 'BB-9082'.",
+      "planted_phase": 2
+    },
+    "D3@0.88": {
+      "position_est": 1737053,
+      "statement": "Tessa Lindgren, the rope maker, settled in the town of Hornby in 2013.",
+      "planted_phase": 2
+    },
+    "N10": {
+      "position_est": 1795082,
+      "statement": "Alma Brandt, the sailmaker, opened her new loft in the town of Auerbach in 2016.",
+      "planted_phase": 2
+    },
+    "S3b": {
+      "position_est": 1911001,
+      "statement": "The west granary at Valdora held 38960 bushels of barley at the autumn count.",
+      "planted_phase": 2
+    },
+    "N11": {
+      "position_est": 1969092,
+      "statement": "Project EMBER's archive passphrase is 'Silent-Cobalt-730'.",
+      "planted_phase": 2
+    }
+  },
+  "final_context": 2001201,
+  "distinct_record_hashes_unique": 18382,
+  "ram_available_gib_at_end": 8.514485359191895,
+  "engine_log": {
+    "generations": [
+      {
+        "prompt_tokens": 62715,
+        "reused": 0,
+        "read": 62715,
+        "prefill_tok_s": 3158.7,
+        "generated": 192,
+        "engine_decode_tok_s": 99.5
+      },
+      {
+        "prompt_tokens": 120906,
+        "reused": 62906,
+        "read": 58000,
+        "prefill_tok_s": 2774.1,
+        "generated": 192,
+        "engine_decode_tok_s": 127.3
+      },
+      {
+        "prompt_tokens": 179256,
+        "reused": 121097,
+        "read": 58159,
+        "prefill_tok_s": 2616.0,
+        "generated": 192,
+        "engine_decode_tok_s": 115.6
+      },
+      {
+        "prompt_tokens": 237283,
+        "reused": 179447,
+        "read": 57836,
+        "prefill_tok_s": 2462.1,
+        "generated": 192,
+        "engine_decode_tok_s": 121.2
+      },
+      {
+        "prompt_tokens": 295337,
+        "reused": 237474,
+        "read": 57863,
+        "prefill_tok_s": 2327.6,
+        "generated": 192,
+        "engine_decode_tok_s": 112.0
+      },
+      {
+        "prompt_tokens": 353316,
+        "reused": 295528,
+        "read": 57788,
+        "prefill_tok_s": 2217.9,
+        "generated": 192,
+        "engine_decode_tok_s": 119.0
+      },
+      {
+        "prompt_tokens": 411414,
+        "reused": 353507,
+        "read": 57907,
+        "prefill_tok_s": 2116.8,
+        "generated": 192,
+        "engine_decode_tok_s": 116.0
+      },
+      {
+        "prompt_tokens": 469237,
+        "reused": 411605,
+        "read": 57632,
+        "prefill_tok_s": 2011.4,
+        "generated": 192,
+        "engine_decode_tok_s": 115.2
+      },
+      {
+        "prompt_tokens": 527308,
+        "reused": 469428,
+        "read": 57880,
+        "prefill_tok_s": 1922.0,
+        "generated": 192,
+        "engine_decode_tok_s": 127.8
+      },
+      {
+        "prompt_tokens": 585435,
+        "reused": 527499,
+        "read": 57936,
+        "prefill_tok_s": 1831.8,
+        "generated": 192,
+        "engine_decode_tok_s": 132.9
+      },
+      {
+        "prompt_tokens": 643486,
+        "reused": 585626,
+        "read": 57860,
+        "prefill_tok_s": 1751.0,
+        "generated": 192,
+        "engine_decode_tok_s": 124.2
+      },
+      {
+        "prompt_tokens": 701481,
+        "reused": 643677,
+        "read": 57804,
+        "prefill_tok_s": 1681.5,
+        "generated": 192,
+        "engine_decode_tok_s": 128.9
+      },
+      {
+        "prompt_tokens": 759360,
+        "reused": 701672,
+        "read": 57688,
+        "prefill_tok_s": 1616.9,
+        "generated": 192,
+        "engine_decode_tok_s": 112.5
+      },
+      {
+        "prompt_tokens": 817475,
+        "reused": 759551,
+        "read": 57924,
+        "prefill_tok_s": 1557.8,
+        "generated": 192,
+        "engine_decode_tok_s": 121.5
+      },
+      {
+        "prompt_tokens": 875396,
+        "reused": 817666,
+        "read": 57730,
+        "prefill_tok_s": 1501.6,
+        "generated": 192,
+        "engine_decode_tok_s": 126.1
+      },
+      {
+        "prompt_tokens": 933345,
+        "reused": 875587,
+        "read": 57758,
+        "prefill_tok_s": 1438.6,
+        "generated": 192,
+        "engine_decode_tok_s": 118.8
+      },
+      {
+        "prompt_tokens": 991482,
+        "reused": 933536,
+        "read": 57946,
+        "prefill_tok_s": 1393.3,
+        "generated": 192,
+        "engine_decode_tok_s": 119.9
+      },
+      {
+        "prompt_tokens": 1039869,
+        "reused": 991673,
+        "read": 48196,
+        "prefill_tok_s": 1431.6,
+        "generated": 192,
+        "engine_decode_tok_s": 112.3
+      },
+      {
+        "prompt_tokens": 1040098,
+        "reused": 1040060,
+        "read": 38,
+        "prefill_tok_s": 90.2,
+        "generated": 10,
+        "engine_decode_tok_s": 70.0
+      },
+      {
+        "prompt_tokens": 1040147,
+        "reused": 1040107,
+        "read": 40,
+        "prefill_tok_s": 104.8,
+        "generated": 4,
+        "engine_decode_tok_s": 96.8
+      },
+      {
+        "prompt_tokens": 1040189,
+        "reused": 1040150,
+        "read": 39,
+        "prefill_tok_s": 73.7,
+        "generated": 7,
+        "engine_decode_tok_s": 80.9
+      },
+      {
+        "prompt_tokens": 1040233,
+        "reused": 1040195,
+        "read": 38,
+        "prefill_tok_s": 145.8,
+        "generated": 8,
+        "engine_decode_tok_s": 87.4
+      },
+      {
+        "prompt_tokens": 1040276,
+        "reused": 1040240,
+        "read": 36,
+        "prefill_tok_s": 143.2,
+        "generated": 3,
+        "engine_decode_tok_s": 87.2
+      },
+      {
+        "prompt_tokens": 1040319,
+        "reused": 1040278,
+        "read": 41,
+        "prefill_tok_s": 150.3,
+        "generated": 7,
+        "engine_decode_tok_s": 119.2
+      },
+      {
+        "prompt_tokens": 1040361,
+        "reused": 1040325,
+        "read": 36,
+        "prefill_tok_s": 149.6,
+        "generated": 8,
+        "engine_decode_tok_s": 83.7
+      },
+      {
+        "prompt_tokens": 1040407,
+        "reused": 1040368,
+        "read": 39,
+        "prefill_tok_s": 149.0,
+        "generated": 7,
+        "engine_decode_tok_s": 87.9
+      },
+      {
+        "prompt_tokens": 1040452,
+        "reused": 1040413,
+        "read": 39,
+        "prefill_tok_s": 150.9,
+        "generated": 7,
+        "engine_decode_tok_s": 125.7
+      },
+      {
+        "prompt_tokens": 1040523,
+        "reused": 1040458,
+        "read": 65,
+        "prefill_tok_s": 140.4,
+        "generated": 63,
+        "engine_decode_tok_s": 122.6
+      },
+      {
+        "prompt_tokens": 1040650,
+        "reused": 1040585,
+        "read": 65,
+        "prefill_tok_s": 143.3,
+        "generated": 57,
+        "engine_decode_tok_s": 123.9
+      },
+      {
+        "prompt_tokens": 1040751,
+        "reused": 1040706,
+        "read": 45,
+        "prefill_tok_s": 142.4,
+        "generated": 6,
+        "engine_decode_tok_s": 67.5
+      },
+      {
+        "prompt_tokens": 1040794,
+        "reused": 0,
+        "read": 1040794,
+        "prefill_tok_s": 2009.0,
+        "generated": 8,
+        "engine_decode_tok_s": 93.1
+      },
+      {
+        "prompt_tokens": 1098597,
+        "reused": 1040756,
+        "read": 57841,
+        "prefill_tok_s": 1205.1,
+        "generated": 192,
+        "engine_decode_tok_s": 88.3
+      },
+      {
+        "prompt_tokens": 1157046,
+        "reused": 1098788,
+        "read": 58258,
+        "prefill_tok_s": 1258.8,
+        "generated": 192,
+        "engine_decode_tok_s": 105.9
+      },
+      {
+        "prompt_tokens": 1215131,
+        "reused": 1157237,
+        "read": 57894,
+        "prefill_tok_s": 1201.5,
+        "generated": 192,
+        "engine_decode_tok_s": 97.6
+      },
+      {
+        "prompt_tokens": 1273110,
+        "reused": 1215322,
+        "read": 57788,
+        "prefill_tok_s": 1166.5,
+        "generated": 192,
+        "engine_decode_tok_s": 108.0
+      },
+      {
+        "prompt_tokens": 1331100,
+        "reused": 1273301,
+        "read": 57799,
+        "prefill_tok_s": 1129.4,
+        "generated": 192,
+        "engine_decode_tok_s": 93.2
+      },
+      {
+        "prompt_tokens": 1388948,
+        "reused": 1331291,
+        "read": 57657,
+        "prefill_tok_s": 1094.4,
+        "generated": 192,
+        "engine_decode_tok_s": 97.7
+      },
+      {
+        "prompt_tokens": 1446916,
+        "reused": 1389139,
+        "read": 57777,
+        "prefill_tok_s": 1064.8,
+        "generated": 192,
+        "engine_decode_tok_s": 86.6
+      },
+      {
+        "prompt_tokens": 1504829,
+        "reused": 1447107,
+        "read": 57722,
+        "prefill_tok_s": 1034.6,
+        "generated": 192,
+        "engine_decode_tok_s": 85.1
+      },
+      {
+        "prompt_tokens": 1562901,
+        "reused": 1505020,
+        "read": 57881,
+        "prefill_tok_s": 1008.2,
+        "generated": 192,
+        "engine_decode_tok_s": 83.8
+      },
+      {
+        "prompt_tokens": 1620982,
+        "reused": 1563092,
+        "read": 57890,
+        "prefill_tok_s": 983.2,
+        "generated": 192,
+        "engine_decode_tok_s": 74.8
+      },
+      {
+        "prompt_tokens": 1678851,
+        "reused": 1621173,
+        "read": 57678,
+        "prefill_tok_s": 957.0,
+        "generated": 192,
+        "engine_decode_tok_s": 87.5
+      },
+      {
+        "prompt_tokens": 1736846,
+        "reused": 1679042,
+        "read": 57804,
+        "prefill_tok_s": 934.5,
+        "generated": 192,
+        "engine_decode_tok_s": 93.2
+      },
+      {
+        "prompt_tokens": 1794875,
+        "reused": 1737037,
+        "read": 57838,
+        "prefill_tok_s": 912.3,
+        "generated": 192,
+        "engine_decode_tok_s": 84.6
+      },
+      {
+        "prompt_tokens": 1852925,
+        "reused": 1795066,
+        "read": 57859,
+        "prefill_tok_s": 891.0,
+        "generated": 192,
+        "engine_decode_tok_s": 80.5
+      },
+      {
+        "prompt_tokens": 1910794,
+        "reused": 1853116,
+        "read": 57678,
+        "prefill_tok_s": 869.5,
+        "generated": 192,
+        "engine_decode_tok_s": 79.5
+      },
+      {
+        "prompt_tokens": 1968885,
+        "reused": 1910985,
+        "read": 57900,
+        "prefill_tok_s": 851.0,
+        "generated": 192,
+        "engine_decode_tok_s": 85.6
+      },
+      {
+        "prompt_tokens": 1999827,
+        "reused": 1969076,
+        "read": 30751,
+        "prefill_tok_s": 852.8,
+        "generated": 192,
+        "engine_decode_tok_s": 79.9
+      },
+      {
+        "prompt_tokens": 2000056,
+        "reused": 2000018,
+        "read": 38,
+        "prefill_tok_s": 75.4,
+        "generated": 10,
+        "engine_decode_tok_s": 39.2
+      },
+      {
+        "prompt_tokens": 2000105,
+        "reused": 2000065,
+        "read": 40,
+        "prefill_tok_s": 96.3,
+        "generated": 4,
+        "engine_decode_tok_s": 50.5
+      },
+      {
+        "prompt_tokens": 2000147,
+        "reused": 2000108,
+        "read": 39,
+        "prefill_tok_s": 108.1,
+        "generated": 7,
+        "engine_decode_tok_s": 54.6
+      },
+      {
+        "prompt_tokens": 2000191,
+        "reused": 2000153,
+        "read": 38,
+        "prefill_tok_s": 112.1,
+        "generated": 8,
+        "engine_decode_tok_s": 65.6
+      },
+      {
+        "prompt_tokens": 2000234,
+        "reused": 2000198,
+        "read": 36,
+        "prefill_tok_s": 110.5,
+        "generated": 3,
+        "engine_decode_tok_s": 42.4
+      },
+      {
+        "prompt_tokens": 2000277,
+        "reused": 2000236,
+        "read": 41,
+        "prefill_tok_s": 115.2,
+        "generated": 7,
+        "engine_decode_tok_s": 68.0
+      },
+      {
+        "prompt_tokens": 2000319,
+        "reused": 2000283,
+        "read": 36,
+        "prefill_tok_s": 112.1,
+        "generated": 8,
+        "engine_decode_tok_s": 67.9
+      },
+      {
+        "prompt_tokens": 2000365,
+        "reused": 2000326,
+        "read": 39,
+        "prefill_tok_s": 111.0,
+        "generated": 11,
+        "engine_decode_tok_s": 62.4
+      },
+      {
+        "prompt_tokens": 2000415,
+        "reused": 2000375,
+        "read": 40,
+        "prefill_tok_s": 106.2,
+        "generated": 6,
+        "engine_decode_tok_s": 82.9
+      },
+      {
+        "prompt_tokens": 2000459,
+        "reused": 2000420,
+        "read": 39,
+        "prefill_tok_s": 106.4,
+        "generated": 4,
+        "engine_decode_tok_s": 88.3
+      },
+      {
+        "prompt_tokens": 2000498,
+        "reused": 2000462,
+        "read": 36,
+        "prefill_tok_s": 108.3,
+        "generated": 10,
+        "engine_decode_tok_s": 104.5
+      },
+      {
+        "prompt_tokens": 2000546,
+        "reused": 2000507,
+        "read": 39,
+        "prefill_tok_s": 108.4,
+        "generated": 7,
+        "engine_decode_tok_s": 74.5
+      },
+      {
+        "prompt_tokens": 2000591,
+        "reused": 2000552,
+        "read": 39,
+        "prefill_tok_s": 112.5,
+        "generated": 7,
+        "engine_decode_tok_s": 98.8
+      },
+      {
+        "prompt_tokens": 2000633,
+        "reused": 2000597,
+        "read": 36,
+        "prefill_tok_s": 106.7,
+        "generated": 7,
+        "engine_decode_tok_s": 72.6
+      },
+      {
+        "prompt_tokens": 2000675,
+        "reused": 2000639,
+        "read": 36,
+        "prefill_tok_s": 108.8,
+        "generated": 7,
+        "engine_decode_tok_s": 76.9
+      },
+      {
+        "prompt_tokens": 2000718,
+        "reused": 2000681,
+        "read": 37,
+        "prefill_tok_s": 107.7,
+        "generated": 3,
+        "engine_decode_tok_s": 67.9
+      },
+      {
+        "prompt_tokens": 2000758,
+        "reused": 2000720,
+        "read": 38,
+        "prefill_tok_s": 114.6,
+        "generated": 4,
+        "engine_decode_tok_s": 88.4
+      },
+      {
+        "prompt_tokens": 2000826,
+        "reused": 2000761,
+        "read": 65,
+        "prefill_tok_s": 106.6,
+        "generated": 63,
+        "engine_decode_tok_s": 93.0
+      },
+      {
+        "prompt_tokens": 2000953,
+        "reused": 2000888,
+        "read": 65,
+        "prefill_tok_s": 116.0,
+        "generated": 57,
+        "engine_decode_tok_s": 102.0
+      },
+      {
+        "prompt_tokens": 2001076,
+        "reused": 2001009,
+        "read": 67,
+        "prefill_tok_s": 111.4,
+        "generated": 75,
+        "engine_decode_tok_s": 104.3
+      },
+      {
+        "prompt_tokens": 2001195,
+        "reused": 2001150,
+        "read": 45,
+        "prefill_tok_s": 82.1,
+        "generated": 6,
+        "engine_decode_tok_s": 27.0
+      },
+      {
+        "prompt_tokens": 2001238,
+        "reused": 0,
+        "read": 2001238,
+        "prefill_tok_s": 1458.2,
+        "generated": 8,
+        "engine_decode_tok_s": 79.5
+      }
+    ],
+    "kv_streaming": [
+      {
+        "vram_hit_pct": 84.18,
+        "mib_from_ram": 795.2,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 86.21,
+        "mib_from_ram": 1443.2,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.57,
+        "mib_from_ram": 2295.1,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 86.74,
+        "mib_from_ram": 2828.9,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 86.2,
+        "mib_from_ram": 3729.9,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 86.91,
+        "mib_from_ram": 4260.5,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.05,
+        "mib_from_ram": 4921.4,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.75,
+        "mib_from_ram": 5325.0,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.45,
+        "mib_from_ram": 6063.5,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.62,
+        "mib_from_ram": 6565.2,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.51,
+        "mib_from_ram": 7229.5,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.93,
+        "mib_from_ram": 7570.9,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.68,
+        "mib_from_ram": 8334.2,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.85,
+        "mib_from_ram": 8824.1,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.8,
+        "mib_from_ram": 9433.0,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 88.0,
+        "mib_from_ram": 9876.2,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.76,
+        "mib_from_ram": 10648.9,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.79,
+        "mib_from_ram": 11243.7,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.79,
+        "mib_from_ram": 11369.3,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.73,
+        "mib_from_ram": 11532.5,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.7,
+        "mib_from_ram": 11678.5,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.65,
+        "mib_from_ram": 11847.0,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.57,
+        "mib_from_ram": 12015.5,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.51,
+        "mib_from_ram": 12204.5,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.49,
+        "mib_from_ram": 12337.8,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.46,
+        "mib_from_ram": 12496.9,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.43,
+        "mib_from_ram": 12646.9,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.44,
+        "mib_from_ram": 12964.2,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.56,
+        "mib_from_ram": 13163.3,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.55,
+        "mib_from_ram": 13302.2,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 75.56,
+        "mib_from_ram": 70.8,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 83.77,
+        "mib_from_ram": 846.0,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 87.06,
+        "mib_from_ram": 1300.9,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 84.84,
+        "mib_from_ram": 2296.1,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.59,
+        "mib_from_ram": 2897.8,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.49,
+        "mib_from_ram": 3703.9,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.8,
+        "mib_from_ram": 4369.2,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.42,
+        "mib_from_ram": 5263.0,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.48,
+        "mib_from_ram": 6023.2,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.34,
+        "mib_from_ram": 6892.8,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.8,
+        "mib_from_ram": 7374.5,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.37,
+        "mib_from_ram": 8375.0,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.56,
+        "mib_from_ram": 9016.8,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.46,
+        "mib_from_ram": 9855.7,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.59,
+        "mib_from_ram": 10557.0,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.31,
+        "mib_from_ram": 11582.3,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.33,
+        "mib_from_ram": 12333.6,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.23,
+        "mib_from_ram": 13189.6,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.24,
+        "mib_from_ram": 13343.2,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.21,
+        "mib_from_ram": 13511.7,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.19,
+        "mib_from_ram": 13671.6,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.16,
+        "mib_from_ram": 13846.7,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.12,
+        "mib_from_ram": 14018.3,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.04,
+        "mib_from_ram": 14246.7,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.03,
+        "mib_from_ram": 14391.9,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 85.02,
+        "mib_from_ram": 14575.2,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 84.97,
+        "mib_from_ram": 14770.1,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 84.92,
+        "mib_from_ram": 14955.4,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 84.92,
+        "mib_from_ram": 15093.2,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 84.91,
+        "mib_from_ram": 15252.9,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 84.88,
+        "mib_from_ram": 15422.0,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 84.88,
+        "mib_from_ram": 15563.5,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 84.86,
+        "mib_from_ram": 15721.9,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 84.83,
+        "mib_from_ram": 15880.9,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 84.79,
+        "mib_from_ram": 16051.6,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 84.77,
+        "mib_from_ram": 16485.1,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 84.86,
+        "mib_from_ram": 16772.2,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 84.84,
+        "mib_from_ram": 17245.9,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 84.85,
+        "mib_from_ram": 17397.6,
+        "overflow": false
+      },
+      {
+        "vram_hit_pct": 76.17,
+        "mib_from_ram": 69.0,
+        "overflow": false
+      }
+    ],
+    "error_lines": []
+  },
+  "elapsed_s": 3523.9993817806244,
+  "finished_utc": "2026-12-15T16:32:12Z"
+}
