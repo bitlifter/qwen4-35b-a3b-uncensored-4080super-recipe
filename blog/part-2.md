@@ -109,3 +109,5 @@ Replication results and corrections are welcome. The methodology is documented s
 #FiveNinesLife #LocalLLM #LLM #AI #MachineLearning #Qwen #RTX4080Super #NVIDIA #CUDA #SelfHosted #HomeLab #Proxmox #OpenSource #AIInference #MixtureOfExperts #CDC
 
 **Credits:** This post was inspired by AZisk — https://www.youtube.com/@AZisk — and Cole Medin — https://www.youtube.com/@ColeMedin
+
+**Part 3 — Dec 21, 2026:** The follow-up testing is published as [Part 3 — One slot, half a million tokens: 175.9 tok/s chat decode, a single 512K window, and the JetBrains Strata fork in production](part-3.md).
