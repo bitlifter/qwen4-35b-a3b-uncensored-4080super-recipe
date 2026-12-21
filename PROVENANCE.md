@@ -12,16 +12,18 @@ third-party code.**
 | Component | Pin | Source | Notes |
 |---|---|---|---|
 | Strata (server/control) | **0.2.29** (Control 0.1.78) | Official Strata install | `strata --version` on the reference box: `0.2.29 (build 0.1.78)` |
-| q4-lite engine | **0.1.74** (linux-x86_64, CUDA 13 build) | Official Strata component | Pin with `strata components use 0.1.74`, verify with `strata components engines` ("in use"). 0.1.77 exists and is performance-neutral (see GRAVEYARD.md) but is **not** the pin. |
+| q4-lite engine | **JetBrains-Hardware/Strata fork**, release `junie-0385cd90c`, commit **`0385cd90ced2c14380711f66916cf59e5f7c157d`** (engine reports 0.1.77), registered as local component **0.1.78** | Built from the pinned fork source on the reference box (no prebuilt binaries), after a full source audit | Selected via the **shape pin** (`engine.pinned` in the q4_lite shape's `.updates/state.json`) — see CONFIG-NOTES.md for the mechanics and the gotcha. Adopted Dec 18, 2026. The upstream **0.1.74** component (linux-x86_64, CUDA 13 build) remains installed as the rollback; it was the production pin through Dec 18, 2026. |
 | Model — serving build | Qwen4-35B-A3B-**Uncensored**-Q4_K_M GGUF (OpenUncensored line) | The publisher's official release channel | Enters the profile as the `--ple-gguf`; the Strata pack is prepared from it locally by Strata's own prep chain. |
 | Model — base/prep | Unsloth **UD-Q4_K_XL** prepared files (`trunk40.gguf`, `expert-profile-40x256.bin`) | unsloth/Qwen4-35B-A3B-GGUF (Hugging Face) | Download hashes verified against the repo's published LFS object ids. |
-| MTP drafter (`mtp-rt`) | Built from official **Qwen/Qwen4-35B-A3B** `mtp.*` tensors at revision **`e45bb9529f2e6c3f4c2c91984926a3e1619f296d`** | Official Qwen repo (Hugging Face) | That revision *is* Qwen's 2026-12-07 "Update MTP weights" commit (verified against the repo history). Built with Strata's own chain (`mtp_fetch.py` → `mtp_pack.py --experts q8_0` → `mtp_rt.py`); the fetch tool SHA-256-checks the tensors. `strata drafting refresh --check` reports the installed drafter current. |
-| Vision projector | `mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf` | Same release as the serving GGUF | Reader binary (`strata-vision`) ships inside the pinned 0.1.74 engine component — nothing extra to fetch. |
+| MTP drafter (`mtp-rt`) | Built from official **Qwen/Qwen4-35B-A3B** `mtp.*` tensors at revision **`e45bb9529f2e6c3f4c2c91984926a3e1619f296d`** | Official Qwen repo (Hugging Face) | That revision *is* Qwen's 2026-12-07 "Update MTP weights" commit (verified against the repo history). Built with Strata's own chain (`mtp_fetch.py` → `mtp_pack.py --experts q8_0` → `mtp_rt.py`); the fetch tool SHA-256-checks the tensors. **Retired shape only** — this was the 0.1.74 shape's drafter; the fork shape drafts with DFlash2 (below). |
+| DFlash2 drafter (fork) | The fork's shrunken DFlash2 pack (`qwen4-35b-a3b-dflash2.q4_0-selq4.pack`) | Ships with / is resolved by the JetBrains fork build above | A different implementation from the upstream RadixArk DFlash2 pack evaluated and rejected on Dec 12, 2026 (see GRAVEYARD.md) — that rejection does not carry over. |
+| Vision projector | `mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf` | Same release as the serving GGUF | Reader binary (`strata-vision`) ships inside the fork engine component — but needs the CUDA 13 libraries copied in from the 0.1.74 component (the fork component ships CUDA 12 libs only); see CONFIG-NOTES.md. |
 | Rollback engine (reference only) | llama.cpp **b13077** | Official llama.cpp release | The reference host keeps a llama.cpp fallback config (MoE expert cache: `ncmoe 36` + 4096 MiB cache, KV q4_0, MTP n-max 1). Not needed to run this recipe; documented so the rollback path in INSTALL-PROMPT.md makes sense. |
 
 ## Source links
 
 - Strata: https://github.com/Niko1221/Strata (pinned release: https://github.com/Niko1221/Strata/releases/tag/v0.2.29)
+- JetBrains Strata fork (the current engine): https://github.com/JetBrains-Hardware/Strata (pinned release `junie-0385cd90c`)
 - Qwen (official model repo, MTP tensor source): https://huggingface.co/Qwen/Qwen4-35B-A3B
 - OpenUncensored (serving GGUF): https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF
 - Unsloth (prepared files): https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF
@@ -37,16 +39,26 @@ container is Ubuntu 24.04 LTS (LXC, 16 vCPUs, 64 GiB RAM) NUMA-pinned to
 node 0, with an RTX 4080 Super (16,376 MiB, driver 595.112.07) passed
 through. The full spec block is in the README's "Test environment" section.
 
-## The engine-pin trap (learned the hard way)
+## The engine-pin trap (learned the hard way — twice)
 
-`strata install` — run for *any* model — can silently re-point the shared
-q4-lite engine component to the newest version. This happened on the
-reference machine during an unrelated model test: production briefly came
-up on 0.1.77. Recovery was `strata components use 0.1.74` + restart.
-**After any `strata install`, run `strata components engines` and confirm
-0.1.74 is "in use" before serving.** Related: the profile's vision-reader
-path names the 0.1.74 component directory explicitly; a deliberate engine
-switch must repoint it.
+With upstream components, `strata install` — run for *any* model — could
+silently re-point the shared q4-lite engine component to the newest
+version; recovery was `strata components use <version>` + restart.
+
+With a **locally built** component (the current fork engine), the rule is
+different and stricter: the resolver never auto-picks an unsigned local
+build. Selection happens **only** through the shape pin —
+`engine.pinned` in
+`~/.local/share/strata/components/shapes/q4_lite/.updates/state.json`
+(currently `0.1.78-linux-x86_64-cuda-local`) — and
+`strata components use 0.1.78` is ambiguous from the CLI because the
+generic and shape components share a folder name. During the fork
+adoption, a stale pin started the 0.1.74 engine against the fork profile,
+which died on a fork-only flag and cost ~8 minutes of downtime.
+**Change the pin in the same step as any engine change, and verify the
+resolved binary path in the engine log before declaring the serve up.**
+Related: the profile's vision-reader path names the component directory
+explicitly; a deliberate engine switch must repoint it.
 
 ## Verification discipline used for this recipe
 

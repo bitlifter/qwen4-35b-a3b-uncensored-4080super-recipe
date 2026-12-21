@@ -11,17 +11,21 @@ are the whole point.
 # PROMPT BEGINS
 
 You are deploying a local LLM serving stack on this machine for me:
-**Qwen4-35B-A3B-Uncensored (Q4_K_M)** served by the **Strata** engine on a
-single **RTX 4080 Super 16 GB**. A reference deployment of this exact
-configuration is measured at ~130–157 tok/s chat decode with two parallel
-131,072-token context slots. Follow these instructions exactly. Where a
+**Qwen4-35B-A3B-Uncensored (Q4_K_M)** served by the **Strata** engine —
+specifically the **JetBrains-Hardware/Strata fork** build described below —
+on a single **RTX 4080 Super 16 GB**. A reference deployment of this exact
+configuration is measured at ~176 tok/s chat decode with a single
+524,288-token context slot. Follow these instructions exactly. Where a
 step says STOP, stop and ask me — do not improvise around it.
 
 ## Ground rules
 
 1. **Pinned versions only.** Strata **0.2.29** (Control 0.1.78), q4-lite
-   engine **0.1.74**. Do not install "latest" of anything. If a pinned
-   version is unavailable from the official source, STOP and tell me.
+   engine built from the **JetBrains-Hardware/Strata fork** at commit
+   **`0385cd90ced2c14380711f66916cf59e5f7c157d`** (engine reports 0.1.77;
+   register it as local component **0.1.78**). Do not install "latest" of
+   anything. If a pinned version is unavailable from the official source,
+   STOP and tell me.
 2. **Official sources only, hashes before execution.** Download model
    files and components only from the sources in the recipe's
    PROVENANCE.md. SHA-256-verify every model file against the publisher's
@@ -65,12 +69,23 @@ bash preflight/preflight.sh
 1. Install Strata **0.2.29** from its official release channel, following
    the project's own instructions. Confirm with `strata --version` — it
    must report `0.2.29 (build 0.1.78)`.
-2. Install the q4-lite component through Strata's own chain, then **pin
-   the engine**: `strata components use 0.1.74`, and verify with
-   `strata components engines` that **0.1.74** is marked "in use".
-   ⚠️ `strata install` can silently re-point the shared engine to the
-   newest version. Re-check `strata components engines` after **every**
-   install command in later phases, and re-pin if it moved.
+2. Build the q4-lite engine from the **JetBrains-Hardware/Strata fork**
+   source at the pinned commit above (build from source — do not use a
+   prebuilt binary from anywhere else), and register the build as local
+   component **0.1.78**. Then **set the shape pin**: a locally built
+   component is only ever selected via `engine.pinned` in
+   `~/.local/share/strata/components/shapes/q4_lite/.updates/state.json`
+   — set it to `0.1.78-linux-x86_64-cuda-local`.
+   ⚠️ Do **not** rely on `strata components use 0.1.78` — it is ambiguous
+   (the generic and shape components share a folder name). If the pin is
+   wrong, the wrong engine starts against this profile and dies on
+   fork-only flags. Verify the pin by reading the state file back.
+3. Fix the vision reader's libraries: the fork component's
+   `strata-vision` is a CUDA 13 binary but the component ships CUDA 12
+   libraries. Copy `libcublas.so.13`, `libcublasLt.so.13`, and
+   `libcudart.so.13` from an installed 0.1.74 component into the fork
+   component and regenerate its manifest, then confirm `ldd` on
+   `strata-vision` is clean. (Full note in `config/CONFIG-NOTES.md`.)
 
 ## Phase 2 — Model files and the pack
 
@@ -85,13 +100,12 @@ Fetch and hash-verify, in this order (see PROVENANCE.md for sources):
    **Do NOT use Strata's "compact" pack** — it is a different, lower-quality
    ~2.1-bit configuration with documented repetition problems. If the prep
    chain offers the compact pack as a shortcut, STOP and ask me.
-4. Build the **MTP drafter** with Strata's own chain
-   (`mtp_fetch.py` → `mtp_pack.py --experts q8_0` → `mtp_rt.py`), which
-   takes only the `mtp.*` tensors from the official **Qwen/Qwen4-35B-A3B**
-   repo at the pinned revision
-   **`e45bb9529f2e6c3f4c2c91984926a3e1619f296d`**. Do not build it from a
-   moving branch or a third-party re-upload. The fetch tool SHA-256-checks
-   the tensors — if it reports a mismatch, STOP.
+4. **No separate drafter build.** The current shape drafts with the
+   fork's built-in DFlash2 (the profile's `drafting: "dflash2"` field);
+   its drafter pack is resolved by the fork component installed in
+   Phase 1. (The retired 0.1.74 shape used an MTP drafter built from the
+   official Qwen repo's `mtp.*` tensors — that build is documented in
+   PROVENANCE.md and is **not** part of this deployment.)
 
 ## Phase 3 — Apply the configuration
 
@@ -99,17 +113,19 @@ Fetch and hash-verify, in this order (see PROVENANCE.md for sources):
    profile, adjusting only the filesystem paths to where you placed the
    files in Phase 2. **Do not change values.** The load-bearing ones:
    `--expert-cache 5120`, `--prefill 8192`, `--kv int8`,
-   `--kv-resident 8192`, `--max-context 131072`, `--pool-workers 4`,
-   and the profile fields `qwen4_mtp_mode: "on"`, `qwen4_mtp_spec: 3`,
-   `drafting: "off"`, `thinking: "off"`, vision with `gpu: false`.
-   ⚠️ Two traps, both documented in `config/CONFIG-NOTES.md`: the
+   `--kv-resident 8192`, `--max-context 524288`, `--pool-workers 4`,
+   `--ple-io direct`, and the profile fields `drafting: "dflash2"`,
+   `thinking: "off"`, vision with `gpu: false`.
+   ⚠️ Three traps, all documented in `config/CONFIG-NOTES.md`: the
    profile's `args` array is what runs (ignore the stale `args_written`
-   snapshot), and the vision reader path names the **0.1.74** engine
-   directory — make sure it points at the real 0.1.74 component path.
+   snapshot); the vision reader path names the **0.1.78** fork component
+   directory — make sure it points at the real component path; and the
+   engine only starts at all if the **shape pin** from Phase 1 names the
+   fork component.
 2. Install `config/strata-on.sh` as the launcher. Set `<MODEL_HOST_IP>`
    to this host's LAN IP (or `127.0.0.1` if all clients are local — ask
    me if you're unsure which). The launcher serves with
-   `--parallel 2 --offline` on port 8080.
+   `--parallel 1 --offline` on port 8080.
 3. If the machine is multi-socket, apply the NUMA pinning from Phase 0
    now (container cpuset or equivalent) and show me the evidence
    (effective cpuset + the process's memory locality once running).
@@ -117,8 +133,8 @@ Fetch and hash-verify, in this order (see PROVENANCE.md for sources):
    profile), not on 8080. Confirm `GET /health` returns ok with
    `"images": true`, `GET /v1/models` lists
    `qwen4-35b-a3b-custom-production-q4-k-m`, and `nvidia-smi` shows
-   ~14.8 GB VRAM used (the adopted 5120 MiB expert-cache shape). Confirm the running engine binary path contains
-   `0.1.74`. If any of these differ, STOP and show me.
+   ~13.8 GB VRAM used (the fork shape, 5120 MiB expert cache). Confirm the running engine binary path contains
+   `0.1.78-linux-x86_64-cuda-local`. If any of these differ, STOP and show me.
 
 ## Phase 4 — Verification bench
 
@@ -129,17 +145,21 @@ python3 bench/bench.py --base-url http://127.0.0.1:18081/v1
 python3 bench/bench.py --base-url http://127.0.0.1:18081/v1 --streams 2
 ```
 
-Expected on a 4080 Super (see bench/BENCH.md for methodology):
-- Solo chat decode in the **~130–160 tok/s** band (controlled-bench shape
-  ~130–148; realistic long-prefix traffic up to ~157).
-- Two-stream: roughly **45–60 tok/s per stream** (~104 tok/s aggregate measured live — below the solo rate; the slots timeshare one GPU).
+Expected on a 4080 Super (see bench/BENCH.md and blog/part-3.md for
+methodology):
+- Solo chat decode in the **~160–190 tok/s** band at short context
+  (~176 measured on the reference machine), and ~120 tok/s at ~500K
+  context depth.
+- The shape is single-slot: a second concurrent stream queues behind
+  the first rather than timesharing — that is expected, not a fault.
 - No `OVERFLOW` lines in the engine log during a long-context run.
 - Greedy sanity: ask it the capital of France and a two-step discount
   problem ($80 jacket, 25% off, then 10% off → $54) — answers must be
   correct and coherent.
 
 If decode is more than ~15% below the band, STOP and diagnose with me
-(check in this order: engine really 0.1.74? expert-cache really 5120?
+(check in this order: shape pin really on the fork component and the
+resolved binary path really the fork build? expert-cache really 5120?
 NUMA pinning actually applied? PCIe link width/generation from the
 pre-flight? another process holding VRAM?) — do not tune values at random.
 
@@ -155,7 +175,8 @@ Only with my explicit go-ahead:
    backend) its untouched launcher. Rollback = stop Strata, restore the
    recorded prior config, start the previous backend, verify `/health`.
 4. Final report to me: versions in use (`strata --version`,
-   `strata components engines`), VRAM idle, bench numbers vs the
+   `strata components engines`, and the shape pin read back from the
+   q4_lite shape's `.updates/state.json`), VRAM idle, bench numbers vs the
    published band, where the backups live, and anything you had to deviate
    from in these instructions — or "no deviations."
 

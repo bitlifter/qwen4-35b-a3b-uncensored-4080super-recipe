@@ -1,10 +1,44 @@
 # CONFIG-NOTES — what every non-default knob does
 
-The two files in this directory are the production configuration, sanitized
-only for the bind address (`<MODEL_HOST_IP>`) and comments. Paths are the
-reference machine's layout (`/root/...`); adjust them to your install, but
-keep the *values* unless you have a reason — most of them are A/B-tested
-(see [../GRAVEYARD.md](../GRAVEYARD.md)).
+The two files in this directory are the production configuration as of
+**Dec 18, 2026**, sanitized only for the bind address (`<MODEL_HOST_IP>`)
+and comments. Paths are the reference machine's layout (`/root/...`);
+adjust them to your install, but keep the *values* unless you have a
+reason — they are A/B-tested (see [../bench/BENCH.md](../bench/BENCH.md)
+and [../GRAVEYARD.md](../GRAVEYARD.md)).
+
+**What changed since the original publication:** production no longer runs
+the upstream q4-lite engine 0.1.74. It runs a locally built engine from the
+**JetBrains-Hardware/Strata fork** (the engine behind JetBrains' Junie
+local mode): release `junie-0385cd90c`, commit
+`0385cd90ced2c14380711f66916cf59e5f7c157d`, engine reports **0.1.77**,
+registered on the reference machine as local component **0.1.78** under
+Strata Control 0.1.78. The serving shape changed with it: **one slot**
+(`--parallel 1`) with the full **524,288-token** window, **DFlash2**
+speculative decoding instead of MTP, and the fork's direct per-layer-
+embedding I/O. Measured at adoption: ~175.9 tok/s short-context chat
+decode, ~122 tok/s decode at ~511K depth with retrieval passing, idle
+VRAM 13,762 MiB, engine RSS ~28.6 GB (vs ~43 GB on the retired shape).
+The full story is Part 3 of the series ([../blog/part-3.md](../blog/part-3.md)).
+
+## ⚠️ The shape-pin gotcha — read this before switching engines
+
+A locally built engine component is **only ever selected through the
+shape pin**: the `engine.pinned` value in
+`~/.local/share/strata/components/shapes/q4_lite/.updates/state.json`.
+Strata's resolver never auto-picks an unsigned local build, and
+`strata components use 0.1.78` is **ambiguous** from the CLI (the generic
+and shape components share a folder name) — the state-file pin is the
+reliable route.
+
+This cost real downtime during the fork adoption: the first serve attempt
+left the pin at `0.1.74-linux-x86_64-cuda-cuda13`, so the **0.1.74 engine
+started against the fork profile and died on
+`unknown argument: --exchange-rotate`** (~8 minutes of hard downtime
+before the pin was corrected). Rule: **whenever you change engine
+versions, set the shape pin in the same step and verify which binary
+actually started** (the engine log prints the resolved path) before
+declaring the serve up. The rollback below is the same lever in reverse.
 
 ## strata-on.sh (the launcher)
 
@@ -14,11 +48,11 @@ keep the *values* unless you have a reason — most of them are A/B-tested
 | `--host` | `<MODEL_HOST_IP>` | Production binds to the host's **LAN IP**, not `0.0.0.0` — the endpoint is reachable on the LAN but not on every interface. Remember Strata does **not** enforce its API key; bind deliberately. `127.0.0.1` is the safe choice if all your clients are local. |
 | `--port` | `8080` | OpenAI-compatible API (`/v1/chat/completions`, `/v1/models`, `/health`). |
 | `--offline` | on | No network fetch at serve time; everything resolves from local components. |
-| `--parallel` | `2` | Two request slots, each with the full 131,072-token context. Dynamic sharing: one stream gets essentially the whole GPU; two streams share the GPU (measured live aggregate ~104 tok/s, ~57 + ~47 per stream — below the solo rate, as the slots timeshare one GPU). Wart: a very large prefill on one slot can stall the other slot's time-to-first-token. Drop to `1` if you only ever run one stream and want zero cross-talk. |
+| `--parallel` | `1` | **One** request slot with the full 524,288-token window. Requests serialize: a second conversation waits, its KV held in the server's host-RAM conversation store, and resumes when the slot frees. This shape was chosen over `--parallel 2` because two 512K windows don't fit the card, and the single slot is the fastest single-stream configuration measured. (The retired 0.1.74 shape ran `--parallel 2` × 131,072.) |
 
 The `pkill` lines at the top stop any previous backend (llama.cpp / other
-Strata invocations) before launching — keep them if you switch backends with
-scripts like we do; remove them if Strata is your only server.
+Strata invocations) before launching — keep them if you switch backends
+with scripts like we do; remove them if Strata is your only server.
 
 ## profile-tuned.json (the engine profile)
 
@@ -27,9 +61,10 @@ Strata profiles have **two** argument lists, and this trips everyone up:
 - **`args`** — the list the engine actually runs with. This is the tuned,
   A/B-verified set. **This is the one to copy.**
 - **`args_written`** — an older snapshot written by the Strata UI
-  (`expert-cache: auto`, `prefill: 4096`, `kv-resident: 4096`). It is *not*
-  what runs. We ship it only because the production file contains it; if you
-  regenerate the profile through the UI, re-check `args` afterwards.
+  (`expert-cache: auto`, `prefill: 4096`, `kv-resident: 4096`,
+  `max-context: 131072`). It is *not* what runs. We ship it only because
+  the production file contains it; if you regenerate the profile through
+  the UI, re-check `args` afterwards.
 
 ### Effective engine arguments (`args`)
 
@@ -39,27 +74,61 @@ Strata profiles have **two** argument lists, and this trips everyone up:
 | `--native`, `--native-dense-gguf` | `…/UD-Q4_K_XL/trunk40.gguf` | The prepared dense trunk the q4-lite engine runs. |
 | `--ple-gguf` | `…/Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf` | The per-layer-embedding (engram) GGUF — this is where the uncensored model's weights enter. |
 | `--expert-profile` | `…/expert-profile-40x256.bin` | Expert layout profile produced by Strata's prep chain (40 layers × 256 experts). |
-| `--expert-cache` | `5120` (MiB) | VRAM reserved for cached experts; the rest of the expert pool streams from host RAM. Larger = fewer RAM fetches but less room for KV. A/B-tested Dec 15, 2026 (see [../bench/BENCH.md](../bench/BENCH.md)): 5120 beat the original 3100 by +15–24% across workloads and passed the pre-set safety gate (dual ~128K fill peak 14,942 MiB, 1,434 MiB headroom); 6144 was faster still but left only 734 MiB headroom and was not adopted. `auto` (the UI default) is *not* what production runs. |
+| `--expert-cache` | `5120` (MiB) | VRAM reserved for cached experts; the rest of the expert pool streams from host RAM. A/B-tested (see [../bench/BENCH.md](../bench/BENCH.md)): 5120 is the knee of the curve on both engines. **Do not raise it to 8192 on the fork** — at 8192 the fork engine fails long prefills ("no memory for the activations") and has to restart; 5120–6144 are clean, and 5120 is the adopted value. |
 | `--prefill` | `8192` | Prefill chunk size. 4096 (UI snapshot) works but slows long-prompt ingestion. |
 | `--vram-reserve-mib` | `512` | VRAM held back from the engine for safety margin. |
-| `--kv` | `int8` | KV cache quantization. int8 is the production setting; fp16 KV costs substantial VRAM at 131K×2 for no measured quality need here. |
-| `--spec` | `2` | **Misleading — see MTP note below.** Serve rewrites this at launch when MTP is on. |
-| `--max-context` | `131072` | Per-slot context cap. Over-window requests are refused with HTTP 400, never silently truncated. |
-| `--kv-resident` | `8192` | Tokens of KV pinned resident in VRAM. **A/B-tested:** at 4096 the engine logged KV-streaming OVERFLOW (spill reads from RAM up to ~3.5 GB at 91K context) and lost 3.5–8.8% decode at depth; at 8192, zero overflow to at least 91K for +126 MiB peak VRAM, and zero overflow verified at a full ~128K context on Dec 15, 2026. |
+| `--kv` | `int8` | KV cache quantization. int8 is the production setting; fp16 KV costs substantial VRAM at 512K for no measured quality need here. |
+| `--spec` | `2` | **Placeholder — see the DFlash2 note below.** With `drafting: "dflash2"` set, serve rewrites this at launch (resolved value: `--spec 6`). |
+| `--max-context` | `524288` | The single slot's context cap. Over-window requests are refused with HTTP 400, never silently truncated. |
+| `--kv-resident` | `8192` | Tokens of KV pinned resident in VRAM. **A/B-tested:** at 4096 the engine logged KV-streaming OVERFLOW and lost decode speed at depth; at 8192, zero overflow — verified on the fork out to a ~522K-token fill. |
 | `--pool-workers` | `4` | Worker threads for the expert-streaming pool. |
 | `--suffix-draft` | `0` | Suffix drafting off. |
+| `--exchange-rotate` | `on` | Fork feature: rotates the expert-exchange buffers so prefill and decode overlap better. **Fork-only** — the 0.1.74 engine refuses this flag (see the shape-pin gotcha). |
+| `--resident-shadow-mb` | `1024` | Fork feature: size of the resident shadow copy used by the background expert-backup path. |
+| `--shadow-bg-d2h` | `32` | Fork feature: background device-to-host shadow transfer chunking for the non-duplicated expert store. |
+| `--ple-io` | `direct` | Fork feature: reads the per-layer-embedding (engram) table directly instead of through the staged buffer. This is the change that cut engine RSS from ~43 GB to ~28.6 GB and removed the host-RAM wall that capped sustained very-long-context work on the old engine. |
+| `--prefill-warm-cache` | `on` | Fork feature: reuses prefill memory / keeps the warm-prefix cache hot — warm-prefix time-to-first-token is ~0.1 s regardless of cache size. |
+| `--kv-early-pf` | `on` | Fork feature: starts KV block prefetch one layer early (sparse-KV prefetch). |
 
 ### Top-level profile fields that matter
 
 | Field | Value | Notes |
 |---|---|---|
-| `qwen4_mtp` | `…/UD-Q4_K_XL/mtp-rt` | The MTP drafter runtime, built from the official model's `mtp.*` tensors at the pinned revision in PROVENANCE.md. |
-| `qwen4_mtp_mode` | `"on"` | **This** (with the field below) is how MTP is actually enabled. When on, serve replaces the args' `--spec 2` with `--mtp <rt> --spec 3 --spec-min-p 0.5` at launch. |
-| `qwen4_mtp_spec` | `3` | MTP draft depth 3. A/B: +34% solo decode vs MTP off; neutral under 2-stream concurrency. Depth 3 is also Strata's own per-card value for the RTX 4080 Super. |
-| `drafting` | `"off"` | The *separate* block-drafting feature (DFlash2 etc.). Off in production — DFlash2 was tested and rejected (GRAVEYARD.md). Do not confuse with MTP. |
+| `drafting` | `"dflash2"` | **This is how speculative decoding is enabled in the fork shape.** The fork's DFlash2 is a shrunken re-implementation (index-read draft head, dynamic prompt tokens, selector codebook in RAM) — **not** the upstream/RadixArk DFlash2 pack that was tested and rejected on Dec 12, 2026 (GRAVEYARD.md); that rejection does not carry over. At serve time Control resolves the profile to `--draft dflash2 --draft-model …/qwen4-35b-a3b-dflash2.q4_0-selq4.pack --draft-fallback none --spec 6 --draft-conf 0.35 --draft-tap block-input` (plus `--conversation-cache-mib 14592` for the single slot's conversation store). |
+| `qwen4_mtp_mode` / `qwen4_mtp_spec` | `"on"` / `3` | **Inert leftovers from the retired shape.** The fields remain in the file because production contains them, but the fork shape drafts with DFlash2 — the resolved engine line carries no `--mtp` runtime. On the 0.1.74 shape these fields were how MTP-3 was enabled (+34% solo decode there); don't read them as active here. |
 | `thinking` / `effort` | `"off"` | Reasoning off by default; per-request control is the API's `reasoning_effort` parameter. `/think` typed in a chat message does nothing on this stack (tested). |
-| `vision.exe` | `…/engine/0.1.74-…/strata-vision` | The vision reader binary, shipped inside the engine component. **The path hardcodes engine 0.1.74** — if you switch engine versions you must repoint this path or vision breaks. |
+| `vision.exe` | `…/engine/0.1.78-linux-x86_64-cuda-local/strata-vision` | The vision reader binary, shipped inside the fork engine component. **The path hardcodes the component version** — if you switch engine versions you must repoint this path or vision breaks. See also the CUDA-libs note below. |
 | `vision.gpu` | `false` | CPU picture reader. Strata's rule: cards under 23.5 GB VRAM get the CPU reader. Costs ~1 GB of host RAM, zero VRAM, no measured text-speed impact. |
 | `vision.mmproj` | `…/mmproj-…-BF16.gguf` | The model's multimodal projector file. |
-| `exe` | `component:strata-q4-lite` | Resolves to whichever engine version is pinned. **Pin it:** `strata components use 0.1.74`. Note `strata install` can silently re-point the shared engine component — check `strata components engines` after any install (this bit us once; see PROVENANCE.md). |
+| `exe` | `component:strata-q4-lite` | Resolves through the **shape pin** (see the gotcha at the top of this file) — currently `0.1.78-linux-x86_64-cuda-local`. Check the pin after any install or component change. |
 | `model_name` | `qwen4-35b-a3b-custom-production-q4-k-m` | The id reported by `/v1/models`. Clients may request any model name — Strata routes all names to the loaded model. |
+
+### Vision: the CUDA 13 libraries note
+
+The fork component's `strata-vision` binary is the CUDA-13-lineage build
+(byte-identical to the 0.1.74 component's reader), but the fork component
+directory ships only CUDA 12 libraries for its engine binaries — so the
+reader crashes at startup with exit 127 ("error while loading shared
+libraries"). Fix, applied on the reference machine: copy
+`libcublas.so.13`, `libcublasLt.so.13`, and `libcudart.so.13` from the
+0.1.74 component into the fork component (the shape dir, the generic dir,
+and any staged component copy), then regenerate each manifest's file
+list/hashes. `ldd` on the reader should come back clean before you serve.
+
+## Rollback to the 0.1.74 shape
+
+The 0.1.74 component was never removed, and the pre-switch profile and
+launcher were snapshotted before adoption. Rollback is one sequence
+(~2 minutes):
+
+1. Restore the snapshotted `profile-tuned.json` and `strata-on.sh` over
+   the production files.
+2. Set `engine.pinned` in
+   `~/.local/share/strata/components/shapes/q4_lite/.updates/state.json`
+   back to `0.1.74-linux-x86_64-cuda-cuda13`.
+3. Run `bash /root/qwen4/strata-on.sh` (the restored launcher serves
+   `--parallel 2`), then verify: smoke chat, a vision request, and idle
+   VRAM back at ~14.8 GB.
+
+Do **not** treat a llama.cpp fallback as the rollback for this stack —
+the Strata 0.1.74 shape above is the supported revert path.

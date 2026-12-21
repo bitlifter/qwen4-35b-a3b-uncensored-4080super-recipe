@@ -11,7 +11,10 @@ exact files in `config/`. The configuration as originally published was
 (linked below), adopted only on measured improvement, with the data
 published either way. One Part 2 change is already reflected in
 `config/`: the expert cache was raised from 3100 to 5120 MiB on measured
-improvement (see the headline-results note below). The losing variants
+improvement (see the headline-results note below). **As of Dec 18, 2026,
+`config/` reflects a bigger change — Part 3: production moved to the
+JetBrains Strata fork engine in a single-slot 512K shape (see "Current
+production" below).** The losing variants
 we tested are documented in
 [GRAVEYARD.md](GRAVEYARD.md) so you don't have to repeat them. Sources and
 pinned versions are in [PROVENANCE.md](PROVENANCE.md). If you use an AI agent
@@ -25,6 +28,9 @@ narrative write-up of the results below — is
 expert-cache A/B and the 5120 adoption, decode at depths out to ~2M
 tokens, this host's context ceiling, and a quality battery at and past
 the model's rated 1M context — negative results included.
+[Part 3](blog/part-3.md) covers the Dec 18, 2026 engine change: the
+JetBrains Strata fork A/B, the vision and quality gates, and the adoption
+of the single-slot 512K shape that `config/` now ships.
 
 ## Headline results (measured, not theoretical)
 
@@ -46,9 +52,10 @@ the model's rated 1M context — negative results included.
 
 The 256K / 512K / 2M rows and the ceiling note are **maintenance-window
 tests** (Dec 15, 2026) on a single-stream test profile shape — measured to
-map the depth curve and find this host's context ceiling, **not** adopted:
-the production configuration this recipe ships is unchanged
-(`--parallel 2` × 131,072, restored checksum-identical after the window).
+map the depth curve and find this host's context ceiling. They were not
+adopted at the time (production was restored checksum-identical after the
+window); the 512K window itself was adopted three days later as part of
+the Part 3 engine change below.
 
 A further same-day test — expert-cache 6144 MiB vs the production 3100 —
 measured +21–52% decode across workloads but was **not adopted**: it left
@@ -58,8 +65,33 @@ The intermediate **5120 MiB** value was then tested the same day and
 **adopted**: +15–24% over the 3100 baseline across workloads, dual-fill
 peak 14,942 MiB with 1,434 MiB headroom — inside the margin. The speed
 rows above were measured on the 3100-cache production of Dec 12–15; the
-production configuration this recipe ships now runs expert-cache 5120
-(`config/` reflects the adopted value).
+expert-cache 5120 value carried through every later shape, including the
+current one.
+
+## Current production — the fork shape (adopted Dec 18, 2026)
+
+The table above is the Part 1/2 record for the retired upstream-engine
+shape. Production — and the `config/` files in this package — now run the
+**JetBrains-Hardware/Strata fork** (engine 0.1.77, local component 0.1.78,
+commit `0385cd90c`) under Strata Control 0.1.78, in a **single-slot**
+(`--parallel 1`) shape with a **524,288-token** window, DFlash2
+speculative decoding (spec 6), expert-cache 5120 MiB, and `--ple-io
+direct`. Measured at adoption (full data in
+[Part 3](blog/part-3.md)):
+
+| Metric | Result | Conditions |
+|---|---|---|
+| Short-context chat decode | **~175.9 tok/s** | Fork A/B battery, single slot |
+| Decode at ~511K context | **~122 tok/s** | Staged fill to ~522K tokens on the production serve, retrieval probe passed at depth, zero KV overflow |
+| Cold prefill | **~5,800 tok/s** | Fork cache-arm measurement at 24.5K–124.3K prompts |
+| Idle VRAM | **13,762 MiB** | Of 16,376 MiB |
+| Engine RSS | **~28.6 GB** | vs ~43 GB for the retired shape — `--ple-io direct` removed the host-RAM wall at depth |
+| Quality gate | GSM8K-200 **97.5%** | vs 98.0% for the retired shape in the same window — a one-question difference |
+
+The retired 0.1.74 shape (`--parallel 2` × 131,072, MTP-3) remains
+installed on the reference machine as the one-sequence rollback — see
+[config/CONFIG-NOTES.md](config/CONFIG-NOTES.md), which also documents
+the shape-pin gotcha that any engine switch on this stack has to respect.
 
 Methodology is written up in [bench/BENCH.md](bench/BENCH.md) so you can
 reproduce — or refute — these numbers. A runnable bench client is in `bench/`.
@@ -85,8 +117,8 @@ the differences that matter most.
 | GPU | NVIDIA GeForce RTX 4080 Super, 16,376 MiB, driver 595.112.07 — attached to NUMA node 0's PCIe root |
 | Guest | Ubuntu 24.04 LTS in an LXC container: 16 vCPUs, 64 GiB RAM, 150 GB root disk, GPU passed through |
 | NUMA pinning | The container's CPUs and memory are pinned to NUMA node 0 — the GPU's socket (cpuset CPUs 0–7 and 16–23, memory restricted to node 0) |
-| Engine memory | The Strata engine process holds ~42 GiB RSS inside the container's RAM — that is the expert pool plus runtime state; the rest of the container's 64 GiB is headroom and page cache |
-| Software | Strata 0.2.29 (Control 0.1.78) with the q4-lite engine pinned to 0.1.74 — full pins in [PROVENANCE.md](PROVENANCE.md) |
+| Engine memory | The Strata engine process holds ~28.6 GiB RSS inside the container's RAM in the current fork shape — that is the expert pool plus runtime state; the rest of the container's 64 GiB is headroom and page cache. (The retired 0.1.74 shape held ~42 GiB.) |
+| Software | Strata 0.2.29 (Control 0.1.78) with the q4-lite engine built from the JetBrains-Hardware/Strata fork (engine 0.1.77, local component 0.1.78, commit `0385cd90c`), selected via the shape pin — full pins in [PROVENANCE.md](PROVENANCE.md), the pin mechanics in [config/CONFIG-NOTES.md](config/CONFIG-NOTES.md) |
 
 **A note on the reference machine's RAM:** the unpopulated slot is not a
 configuration choice — one RDIMM was lost (failed and removed), leaving one
@@ -110,8 +142,11 @@ benchmark suite would be re-run and the delta published.)
   generation to the GPU (the preflight script checks both).
 - **Disk:** ≥150 GB free for the model files, prepared assets and packs.
 - **OS:** Ubuntu 24.04 (22.04 should also work).
-- **Software:** Strata 0.2.29 with the q4-lite engine pinned to 0.1.74
-  (see [PROVENANCE.md](PROVENANCE.md) — the pin matters).
+- **Software:** Strata 0.2.29 (Control 0.1.78) with the q4-lite engine
+  built from the JetBrains-Hardware/Strata fork at the pinned commit
+  (engine 0.1.77, registered as local component 0.1.78) and selected via
+  the shape pin (see [config/CONFIG-NOTES.md](config/CONFIG-NOTES.md) —
+  the pin matters, and it is *not* the `components use` command).
 
 ## Why it works
 
@@ -122,9 +157,8 @@ active per token. This configuration leans into that:
    in VRAM (adopted Dec 15, 2026 — raised from the original 3100 after the
    A/B in [bench/BENCH.md](bench/BENCH.md)) and streams the remaining
    experts from host RAM on demand. The full model never has to fit in
-   VRAM — the server idles at ~14.8 GB with the adopted cache, vs ~14.1 GB
-   for the fully-resident llama.cpp setup this replaced, and the cache
-   size is a measured trade against VRAM headroom, not a guess.
+   VRAM — the server idles at ~13.8 GB in the current fork shape, and the
+   cache size is a measured trade against VRAM headroom, not a guess.
 2. **NUMA pinning.** On the reference host (dual-socket), the serving
    container is pinned — CPUs and memory — to the **same NUMA node the GPU is
    attached to**, so expert fetches and GPU DMA never cross the socket
@@ -137,21 +171,28 @@ active per token. This configuration leans into that:
    3.5–8.8% decode speed at depth. At 8192 no OVERFLOW is flagged up to a
    full ~128K context (verified Dec 15, 2026), for ~126 MiB of extra peak
    VRAM.
-4. **MTP speculative decoding, depth 3.** The drafter is built from the
-   official Qwen model's own `mtp.*` tensors (pinned revision, hash-checked —
-   see PROVENANCE.md). Measured draft acceptance: **~58% on chat, 88–90% on
-   structured output** (code/JSON/tool calls). MTP-3 was worth **+34%** solo
-   decode over MTP-off in A/B (107 → 143 tok/s); it is neutral under
-   two-stream concurrency, where the slots already share the verify pass.
-5. **Two parallel slots** (`--parallel 2`), each with the full 131,072-token
-   context. A single stream gets essentially the full GPU; two streams share
-   on demand (measured live aggregate ~104 tok/s, ~57 + ~47 per stream —
-   below the solo rate, since the slots timeshare one GPU).
+4. **Speculative decoding — DFlash2 (fork build).** The current shape
+   drafts with the JetBrains fork's shrunken DFlash2 (spec 6, draft
+   confidence 0.35) — a different implementation from the upstream
+   DFlash2 pack evaluated and rejected on the old engine. The retired
+   shape used **MTP depth 3** instead (drafter built from the official
+   Qwen model's own `mtp.*` tensors, pinned revision, hash-checked — see
+   PROVENANCE.md; measured acceptance ~58% on chat, 88–90% on structured
+   output; worth +34% solo decode over MTP-off in A/B). Either way, the
+   point stands: on this model/card, a good drafter is worth more than
+   any other single knob after the expert cache.
+5. **One slot, the whole window** (`--parallel 1`, 524,288 tokens). The
+   retired shape ran two parallel 131,072-token slots; two 512K windows
+   don't fit a 16 GB card, and the single slot measured fastest for the
+   single-stream work this machine actually does. Requests serialize —
+   a waiting conversation's KV sits in the host-RAM conversation store
+   and resumes when the slot frees.
 
 ## Caveats — read these before you deploy
 
-- **Speed is workload-dependent.** MTP acceptance is ~58% on free-form chat
-  and 88–90% on structured text. Your tok/s will move with your prompts;
+- **Speed is workload-dependent.** Speculative-decoding acceptance varies
+  by workload (on the retired MTP shape: ~58% on free-form chat, 88–90%
+  on structured text). Your tok/s will move with your prompts;
   anyone quoting a single number for this model (including us) is quoting a
   workload, not a constant.
 - **Strata does not enforce its API key** on the serving endpoint: requests
