@@ -12,7 +12,7 @@
   "--expert-profile",
   "/root/models/qwen4-35b-a3b/prepared/UD-Q4_K_XL/expert-profile-40x256.bin",
   "--expert-cache",
-  "5120",
+  "6144",
   "--prefill",
   "8192",
   "--vram-reserve-mib",

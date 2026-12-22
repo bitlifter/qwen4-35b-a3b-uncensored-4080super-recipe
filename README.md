@@ -14,7 +14,9 @@ published either way. One Part 2 change is already reflected in
 improvement (see the headline-results note below). **As of Dec 18, 2026,
 `config/` reflects a bigger change — Part 3: production moved to the
 JetBrains Strata fork engine in a single-slot 512K shape (see "Current
-production" below).** The losing variants
+production" below). On Dec 21, 2026 the expert cache was raised once
+more — 5120 → 6144 MiB — after a full vetting on the fork (same-engine
+A/B plus a 3 h 10 min soak), and `config/` reflects that too.** The losing variants
 we tested are documented in
 [GRAVEYARD.md](GRAVEYARD.md) so you don't have to repeat them. Sources and
 pinned versions are in [PROVENANCE.md](PROVENANCE.md). If you use an AI agent
@@ -66,7 +68,8 @@ The intermediate **5120 MiB** value was then tested the same day and
 peak 14,942 MiB with 1,434 MiB headroom — inside the margin. The speed
 rows above were measured on the 3100-cache production of Dec 12–15; the
 expert-cache 5120 value carried through every later shape, including the
-current one.
+fork shape adopted Dec 18 — until Dec 21, 2026, when 6144 was re-vetted
+on the fork engine and adopted (see "Current production" below).
 
 ## Current production — the fork shape (adopted Dec 18, 2026)
 
@@ -75,18 +78,38 @@ shape. Production — and the `config/` files in this package — now run the
 **JetBrains-Hardware/Strata fork** (engine 0.1.77, local component 0.1.78,
 commit `0385cd90c`) under Strata Control 0.1.78, in a **single-slot**
 (`--parallel 1`) shape with a **524,288-token** window, DFlash2
-speculative decoding (spec 6), expert-cache 5120 MiB, and `--ple-io
-direct`. Measured at adoption (full data in
-[Part 3](blog/part-3.md)):
+speculative decoding (spec 6), expert-cache **6144 MiB** (raised from
+5120 on Dec 21, 2026 — see the update note below), and `--ple-io
+direct`. Measured at the fork adoption (full data in
+[Part 3](blog/part-3.md)) and re-measured in the Dec 21, 2026 cache
+vetting:
 
 | Metric | Result | Conditions |
 |---|---|---|
-| Short-context chat decode | **~175.9 tok/s** | Fork A/B battery, single slot |
-| Decode at ~511K context | **~122 tok/s** | Staged fill to ~522K tokens on the production serve, retrieval probe passed at depth, zero KV overflow |
-| Cold prefill | **~5,800 tok/s** | Fork cache-arm measurement at 24.5K–124.3K prompts |
-| Idle VRAM | **13,762 MiB** | Of 16,376 MiB |
+| Short-context chat decode | **201.0 tok/s** | Dec 21, 2026 vetting battery at cache 6144, single slot (post-adoption production smoke: 197.0 tok/s; the same battery on the 5120 control arm: 187.5) |
+| Cold prefill | **5,789 tok/s** @ 24.5K · **5,699 tok/s** @ 124.3K | Dec 21, 2026 vetting battery, TTFT 4.22 s / 21.7 s |
+| Decode at ~74K context | **163.1 ± 8.4 tok/s** | Dec 21, 2026 vetting battery (5120 control: 148.9 ± 7.5) |
+| Decode at ~505K context | **121.2 ± 4.4 tok/s** | Dec 21, 2026 vetting battery, retrieval passed at depth; dual fill 2× ~505K also passed (5120 control: 121.4 ± 9.2 — a tie at depth) |
+| Structured battery | **16/16 @ 2.06 s/task** | Dec 21, 2026 vetting battery (5120 control: 15/16 @ 2.21) |
+| VRAM in serve | **15,840 MiB peak, flat** | Peak = mean across all 2,264 samples of the 3 h 10 min soak — 536 MiB headroom of 16,376 MiB (at 5120: 13,762 MiB idle, 13,848 peak) |
 | Engine RSS | **~28.6 GB** | vs ~43 GB for the retired shape — `--ple-io direct` removed the host-RAM wall at depth |
-| Quality gate | GSM8K-200 **97.5%** | vs 98.0% for the retired shape in the same window — a one-question difference |
+| Quality gate | GSM8K-200 **97.5%** | Fork adoption gate, vs 98.0% for the retired shape in the same window — a one-question difference. GSM8K-40 in the Dec 21 vetting: 38/40 at 6144 vs 39/40 at 5120 — the same one-question noise band seen in every arm |
+
+**Update — Dec 21, 2026 (expert-cache 6144 adoption).** 6144 was first
+tested on Dec 15, 2026 on the old engine and *not* adopted: it left
+734 MiB of headroom, under the pre-set 1 GiB safety margin. On Dec 21 it
+was vetted properly on the fork: a fresh 5120 control arm vs 6144 on the
+same engine and harness (chat +7.2%, 74K decode +9.5%, prefill better at
+both depths, ~505K decode a tie, structured 16/16 vs 15/16), then a
+**3 h 10 min soak** — two concurrent streams looping staged fills to
+~503K tokens, **78/78 cycles with retrieval passing, zero OOM, zero
+no-memory or error lines, and VRAM flat at 15,840 MiB** (peak = mean, no
+drift). The 1 GiB headroom gate was not met — headroom is 536 MiB — and
+was **explicitly waived by the operator**: three hours of sustained
+worst-case load without a single memory event was judged better evidence
+than the static margin. 6144 is production as of Dec 21, 2026; the 5120
+profile is the one-step rollback (see
+[config/CONFIG-NOTES.md](config/CONFIG-NOTES.md)).
 
 The retired 0.1.74 shape (`--parallel 2` × 131,072, MTP-3) remains
 installed on the reference machine as the one-sequence rollback — see
@@ -153,11 +176,12 @@ benchmark suite would be re-run and the delta published.)
 Qwen4-35B-A3B is a mixture-of-experts model: ~35B parameters total, only ~3B
 active per token. This configuration leans into that:
 
-1. **Expert streaming from host RAM.** Strata keeps a **5120 MiB expert cache**
-   in VRAM (adopted Dec 15, 2026 — raised from the original 3100 after the
-   A/B in [bench/BENCH.md](bench/BENCH.md)) and streams the remaining
+1. **Expert streaming from host RAM.** Strata keeps a **6144 MiB expert cache**
+   in VRAM (3100 in the original publication; 5120 adopted Dec 15, 2026
+   after the A/B in [bench/BENCH.md](bench/BENCH.md); 6144 adopted
+   Dec 21, 2026 after the battery-plus-soak vetting above) and streams the remaining
    experts from host RAM on demand. The full model never has to fit in
-   VRAM — the server idles at ~13.8 GB in the current fork shape, and the
+   VRAM — the server runs at ~15.8 GB VRAM in the current fork shape, and the
    cache size is a measured trade against VRAM headroom, not a guess.
 2. **NUMA pinning.** On the reference host (dual-socket), the serving
    container is pinned — CPUs and memory — to the **same NUMA node the GPU is

@@ -1,7 +1,7 @@
 # CONFIG-NOTES — what every non-default knob does
 
 The two files in this directory are the production configuration as of
-**Dec 18, 2026**, sanitized only for the bind address (`<MODEL_HOST_IP>`)
+**Dec 21, 2026**, sanitized only for the bind address (`<MODEL_HOST_IP>`)
 and comments. Paths are the reference machine's layout (`/root/...`);
 adjust them to your install, but keep the *values* unless you have a
 reason — they are A/B-tested (see [../bench/BENCH.md](../bench/BENCH.md)
@@ -20,6 +20,61 @@ embedding I/O. Measured at adoption: ~175.9 tok/s short-context chat
 decode, ~122 tok/s decode at ~511K depth with retrieval passing, idle
 VRAM 13,762 MiB, engine RSS ~28.6 GB (vs ~43 GB on the retired shape).
 The full story is Part 3 of the series ([../blog/part-3.md](../blog/part-3.md)).
+
+**One further change, Dec 21, 2026:** the expert cache was raised from
+5120 to **6144 MiB** after a dedicated vetting (next section). The
+profile in this directory is the adopted 6144 profile — SHA-256
+`4217108f48624127ffe6cb8f2e17554d13e14f22b992ba8ba71862c15730badb`,
+byte-identical to the live production profile apart from the bind-address
+sanitization in the launcher.
+
+## Expert-cache 6144 adoption (Dec 21, 2026)
+
+6144 was first measured on Dec 15, 2026 on the retired 0.1.74 engine and
+**not** adopted then: at dual 128K fill it peaked at 15,642 MiB — 734 MiB
+of headroom, under the pre-set 1 GiB safety margin. On Dec 21, 2026 it
+was vetted on the fork engine with a same-engine control arm and a
+sustained soak, and adopted under an explicit operator rule (below).
+
+**Battery — 5120 control vs 6144, same engine, same harness, fresh serve
+per arm:**
+
+| Metric | 5120 control | 6144 | Δ |
+|---|---|---|---|
+| Chat decode | 187.5 tok/s | 201.0 tok/s | +7.2% |
+| Warm TTFT | 0.161 s | 0.112 s | better |
+| Structured-16 | 15/16 @ 2.21 s/task | 16/16 @ 2.06 s/task | better |
+| GSM8K-40 | 39/40 | 38/40 | one question (noise band) |
+| Cold prefill 24.5K | 5,294 tok/s | 5,789 tok/s | better |
+| Cold prefill 124.3K | 5,150 tok/s | 5,699 tok/s | better |
+| Decode at 74K depth | 148.9 ± 7.5 tok/s | 163.1 ± 8.4 tok/s | +9.5% |
+| Decode at ~505K depth | 121.4 ± 9.2 tok/s | 121.2 ± 4.4 tok/s | tie |
+| Two-stream per-stream | 183.6 / 180.0 tok/s | 208.9 / 199.7 tok/s | better, no bimodality |
+| Peak VRAM | 13,848 MiB | 15,840 MiB | headroom 2,528 → 536 MiB |
+
+**Soak (6144):** two concurrent streams looping staged fills to ~503K
+prompt tokens with retrieval probes — **3 h 10 min (11,403 s), 78/78
+cycles, 78/78 retrieval PASS, zero OOM, zero no-memory/CUDA lines, zero
+error-class log lines**. VRAM was **flat at 15,840 MiB** — peak = mean
+across all 2,264 samples (every 5 s), no drift, no spikes. Post-adoption
+smoke on the production serve: 197.0 tok/s chat, TTFT 0.118 s, VRAM
+15,818 MiB.
+
+**Adoption rule:** the plan's static gate (peak ≤ 15,352 MiB, i.e.
+≥1,024 MiB headroom) was **not met** — 6144 runs at 536 MiB headroom —
+and was **explicitly waived by the operator** in favor of the soak
+result: survival under 3+ hours of sustained worst-case load was the
+deciding evidence, over the static margin. Know what you're accepting if
+you copy this value: the margin is thin by design, and it was earned by
+the soak, not assumed. 5120 remains the conservative choice and the
+rollback.
+
+**Rollback of this change only:** restore the pre-vetting profile
+`/root/expert-cache-6144-backup-20261221/profile-tuned.json` (cache 5120,
+SHA-256 `8af639f31e994b3dcc211ba24a18587b500f9d47e02e9ae0ebe0c1d8579483c9`)
+over `/root/strata-test/profile-tuned.json` and re-run
+`/root/qwen4/strata-on.sh`. No shape-pin change — the engine is the same
+fork build either way.
 
 ## ⚠️ The shape-pin gotcha — read this before switching engines
 
@@ -74,7 +129,7 @@ Strata profiles have **two** argument lists, and this trips everyone up:
 | `--native`, `--native-dense-gguf` | `…/UD-Q4_K_XL/trunk40.gguf` | The prepared dense trunk the q4-lite engine runs. |
 | `--ple-gguf` | `…/Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf` | The per-layer-embedding (engram) GGUF — this is where the uncensored model's weights enter. |
 | `--expert-profile` | `…/expert-profile-40x256.bin` | Expert layout profile produced by Strata's prep chain (40 layers × 256 experts). |
-| `--expert-cache` | `5120` (MiB) | VRAM reserved for cached experts; the rest of the expert pool streams from host RAM. A/B-tested (see [../bench/BENCH.md](../bench/BENCH.md)): 5120 is the knee of the curve on both engines. **Do not raise it to 8192 on the fork** — at 8192 the fork engine fails long prefills ("no memory for the activations") and has to restart; 5120–6144 are clean, and 5120 is the adopted value. |
+| `--expert-cache` | `6144` (MiB) | VRAM reserved for cached experts; the rest of the expert pool streams from host RAM. A/B-tested (see [../bench/BENCH.md](../bench/BENCH.md)): 5120 was the knee of the curve on the old engine; **6144 is the adopted value as of Dec 21, 2026**, after the battery + 3 h 10 min soak vetting in the adoption section above (536 MiB headroom, explicitly accepted). 5120 is the conservative fallback and the rollback profile. **Do not raise it to 8192 on the fork** — at 8192 the fork engine fails long prefills ("no memory for the activations") and has to restart; 5120–6144 are clean. |
 | `--prefill` | `8192` | Prefill chunk size. 4096 (UI snapshot) works but slows long-prompt ingestion. |
 | `--vram-reserve-mib` | `512` | VRAM held back from the engine for safety margin. |
 | `--kv` | `int8` | KV cache quantization. int8 is the production setting; fp16 KV costs substantial VRAM at 512K for no measured quality need here. |

@@ -14,7 +14,7 @@ You are deploying a local LLM serving stack on this machine for me:
 **Qwen4-35B-A3B-Uncensored (Q4_K_M)** served by the **Strata** engine —
 specifically the **JetBrains-Hardware/Strata fork** build described below —
 on a single **RTX 4080 Super 16 GB**. A reference deployment of this exact
-configuration is measured at ~176 tok/s chat decode with a single
+configuration is measured at ~201 tok/s chat decode with a single
 524,288-token context slot. Follow these instructions exactly. Where a
 step says STOP, stop and ask me — do not improvise around it.
 
@@ -112,7 +112,7 @@ Fetch and hash-verify, in this order (see PROVENANCE.md for sources):
 1. Install the recipe's `config/profile-tuned.json` as the serving
    profile, adjusting only the filesystem paths to where you placed the
    files in Phase 2. **Do not change values.** The load-bearing ones:
-   `--expert-cache 5120`, `--prefill 8192`, `--kv int8`,
+   `--expert-cache 6144`, `--prefill 8192`, `--kv int8`,
    `--kv-resident 8192`, `--max-context 524288`, `--pool-workers 4`,
    `--ple-io direct`, and the profile fields `drafting: "dflash2"`,
    `thinking: "off"`, vision with `gpu: false`.
@@ -133,7 +133,7 @@ Fetch and hash-verify, in this order (see PROVENANCE.md for sources):
    profile), not on 8080. Confirm `GET /health` returns ok with
    `"images": true`, `GET /v1/models` lists
    `qwen4-35b-a3b-custom-production-q4-k-m`, and `nvidia-smi` shows
-   ~13.8 GB VRAM used (the fork shape, 5120 MiB expert cache). Confirm the running engine binary path contains
+   ~15.8 GB VRAM used (the fork shape, 6144 MiB expert cache). Confirm the running engine binary path contains
    `0.1.78-linux-x86_64-cuda-local`. If any of these differ, STOP and show me.
 
 ## Phase 4 — Verification bench
@@ -147,8 +147,9 @@ python3 bench/bench.py --base-url http://127.0.0.1:18081/v1 --streams 2
 
 Expected on a 4080 Super (see bench/BENCH.md and blog/part-3.md for
 methodology):
-- Solo chat decode in the **~160–190 tok/s** band at short context
-  (~176 measured on the reference machine), and ~120 tok/s at ~500K
+- Solo chat decode in the **~185–205 tok/s** band at short context
+  (~201 measured on the reference machine at the adopted 6144 cache;
+  the same battery measured 187.5 at 5120), and ~120 tok/s at ~500K
   context depth.
 - The shape is single-slot: a second concurrent stream queues behind
   the first rather than timesharing — that is expected, not a fault.
@@ -159,7 +160,7 @@ methodology):
 
 If decode is more than ~15% below the band, STOP and diagnose with me
 (check in this order: shape pin really on the fork component and the
-resolved binary path really the fork build? expert-cache really 5120?
+resolved binary path really the fork build? expert-cache really 6144?
 NUMA pinning actually applied? PCIe link width/generation from the
 pre-flight? another process holding VRAM?) — do not tune values at random.
 
