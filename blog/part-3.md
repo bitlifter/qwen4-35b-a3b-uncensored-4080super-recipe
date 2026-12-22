@@ -17,8 +17,10 @@ Protocol note first, because it changed mid-test: the production engine's adapti
 | Upstream 0.1.74, production profile (published) | 162.6 | ~3.24 s/task, 16/16 | 39/40 |
 | Fork, parallel 2, production profile (MTP-3) | 173.5 | 3.23 s/task, 16/16 | 38/40 |
 | Fork, parallel 1, DFlash2, cache 8192 | 188.7 | 1.68 s/task, 16/16 | 39/40 |
-| Fork, parallel 1, DFlash2, cache 6144 | 196.6 | not run at this size | not run at this size |
+| Fork, parallel 1, DFlash2, cache 6144 | 196.6 | 2.06 s/task, 16/16 | 38/40 |
 | Fork, parallel 1, DFlash2, cache 5120, 512K window | 175.9 | 2.61 s/task, 16/16 | 38/40 |
+
+**Update — Dec 21, 2026:** the cache-6144 row is now complete, and the size has since been adopted. In a re-run that evening on the same engine and harness, cache 6144 measured chat decode 201.0 tok/s, structured 2.06 s/task at 16/16, and GSM8K-40 38/40; the cache-5120 control arm, re-run alongside it, measured 187.5 tok/s, structured 2.21 s/task at 15/16, and GSM8K-40 39/40. The 6144 configuration then held a 3 h 10 min sustained soak — 78 dual-fill cycles to ~503K tokens with retrieval passing on every cycle, VRAM flat at 15,840 MiB (536 MiB of headroom), no OOM and no engine errors — and 6144 is now the production expert-cache size. Sections 3 and 5 describe the configuration as adopted on Dec 18, at cache 5120.
 
 - **Parallel 2 works on the fork.** At production's own settings it is modestly faster single-stream (173.5 vs 162.6), equal on two-stream aggregate (136.4 vs 138.0 measured Dec 15), and far more consistent on structured work under battery conditions. The "multi-request concurrency in progress" line in Junie's FAQ refers to their product layer, not this engine — verified in code and then empirically. The single-slot production shape in section 3 is a choice, not a constraint the fork imposed.
 - **Prefill is the headline claim, and it holds.** Cold single-shot prefill on the parallel-1 DFlash2 arm (cache 6144): 5,796 tok/s on a 24.5K-token prompt and 5,778 tok/s on a 124.3K-token prompt (21.5 s to first token) — against ~3,066 tok/s staged-fill average at 128K for the old engine, roughly 1.9×. Decode at ~128K depth on the same arm: 156.9 ± 11.1 tok/s.
@@ -42,7 +44,7 @@ Adoption was gated on two checks the A/B left open. **Quality:** GSM8K-200 in th
 
 **4. What didn't work**
 
-- **Expert-cache 8192 breaks prefill on the fork.** A single-shot 16K-token prompt failed with `no memory for the activations` — at 8192 the cache leaves no VRAM for prefill activations, and the engine restarted. Chat and the small-prompt batteries were unaffected, which is exactly how a setting like this survives casual testing. 6144 is clean with ~1 GiB of headroom and was *faster* on chat than 8192 (196.6 vs 188.7); production runs 5120 regardless, per the headroom discipline from Part 2.
+- **Expert-cache 8192 breaks prefill on the fork.** A single-shot 16K-token prompt failed with `no memory for the activations` — at 8192 the cache leaves no VRAM for prefill activations, and the engine restarted. Chat and the small-prompt batteries were unaffected, which is exactly how a setting like this survives casual testing. 6144 is clean with ~1 GiB of headroom and was *faster* on chat than 8192 (196.6 vs 188.7); production ran 5120 at adoption, per the headroom discipline from Part 2.
 - **The fork's vision component shipped mismatched libraries.** Its `strata-vision` reader is a CUDA-13 binary, but the component directory carried only CUDA 12 libraries, so the reader died at startup with exit 127. The A/B initially read this as the controller not pairing the reader with the fork engine at all; the adoption window found the real cause, and the record is corrected here. Fix: copy `libcublas.so.13`, `libcublasLt.so.13`, and `libcudart.so.13` from the 0.1.74 component into the fork component. Verified with a real image request before the switch and again through the production endpoint after it.
 - **Local engine builds are only ever selected via the shape pin.** The first adoption serve silently started the old 0.1.74 engine against fork-only flags and died on an unknown argument — that misstart accounts for ~8 minutes of hard downtime in the adoption window. The pin is now documented for what it also is: the rollback lever. One pin change plus the snapshotted profile restores 0.1.74.
 - **DFlash2, second time.** This series tested DFlash2 on Dec 12 in its upstream form and rejected it — it lost to MTP-3 on draft acceptance. What JetBrains changed is the implementation around the drafter: the pruned selector codebook is cached in VRAM instead of fully resident, 1,024 rows drawn from the active prompt are appended to the draft head dynamically, and the draft head reads the main output layer by index instead of copying pruned rows into a separate buffer — ~670 MiB of VRAM recovered, roughly 445 more experts resident. In that form (spec 6) it produced the fastest arms in this test. The Dec 12 result was about the implementation; this one measured better on this stack, and the earlier rejection is part of why the quality gate above exists.
@@ -54,7 +56,7 @@ Adoption was gated on two checks the A/B left open. **Quality:** GSM8K-200 in th
 | Engine | JetBrains-Hardware/Strata fork, engine 0.1.77 (pinned commit `0385cd90c`, built from source) under Strata Control 0.1.78 |
 | Serving shape | `--parallel 1` × 524,288-token window (Part 2: 2 × 131,072) |
 | Speculative decoding | DFlash2, spec 6 (Part 2: MTP depth 3) |
-| Expert cache | 5,120 MiB |
+| Expert cache | 5,120 MiB (6,144 MiB since Dec 21, 2026 — see the update in section 2) |
 | KV-resident window | 8,192 cells |
 | KV cache format | int8 |
 | Expert/PLE I/O | Non-duplicated storage, `--ple-io direct` |
