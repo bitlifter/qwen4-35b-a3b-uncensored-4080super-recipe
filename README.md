@@ -3,7 +3,7 @@
 A tested, reproducible configuration for serving **Qwen4-35B-A3B-Uncensored
 (Q4_K_M)** on **one RTX 4080 Super 16 GB** with the **Strata** inference engine —
 at speeds most published results for this model/card combination don't reach,
-with two parallel 131K-context slots and vision input.
+with a single 512K-context slot (parallel 1) and vision input.
 
 Everything here was measured on the reference machine described below, with the
 exact files in `config/`. The configuration as originally published was
