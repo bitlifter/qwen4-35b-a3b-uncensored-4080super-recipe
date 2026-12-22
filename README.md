@@ -36,40 +36,41 @@ of the single-slot 512K shape that `config/` now ships.
 
 ## Headline results (measured, not theoretical)
 
+Current production shape: JetBrains-Hardware/Strata fork engine 0.1.77,
+`--parallel 1`, a single 524,288-token window, expert-cache 6144 MiB,
+DFlash2 speculative decoding (spec 6) — the shape `config/` ships.
+Full A/B and soak data: [bench/BENCH.md](bench/BENCH.md) and
+[Part 3](blog/part-3.md).
+
 | Metric | Result | Conditions |
 |---|---|---|
-| Solo chat decode | **~157 tok/s** (± ~9) | Live production server, temp 0, ~15K-token system prefix, follow-up turns |
-| Solo chat decode (controlled A/B bench) | 132–148 tok/s | Temp 0, ~9.3K-token prefix, 8 measured follow-ups × 192 tok |
-| Decode at ~74K context | **~135 tok/s** | Live production server |
-| Decode at ~128K context | **~132 tok/s** (131.8 ± 3.8) | Live production server, Dec 15, 2026: 5 follow-up turns × 256 tok at 127.8K–129K prompt depth, no KV OVERFLOW (full run in [bench/BENCH.md](bench/BENCH.md)) |
-| Decode at 45K / 69K / 91K context (A/B) | 138 / 131 / 128 tok/s | Temp 0, follow-up turns at depth |
-| Decode at ~256K context | **120.0 ± 6.6 tok/s** | Dec 15, 2026 maintenance window: `--parallel 1`, 262,144 window, fill to 256,181 tok, retrieval probe passed at depth (full run in [bench/BENCH.md](bench/BENCH.md)) |
-| Decode at ~512K context | **108.8 ± 3.8 tok/s** | Same window: `--parallel 1`, 524,288 window, fill to 512,082 tok, retrieval probe passed at depth |
-| Decode at ~2.05M context | **66.8 ± 6.6 tok/s** | Same window: `--parallel 1`, 2,097,152 window filled to 97.8% (2,050,132 tok in 28.4 min), retrieval probe passed at depth |
-| Context ceiling on this host | **2M window loads; 4M does not** | Load-step test, `--parallel 1`: 768K / 1M / 1.5M / 2M all load; 4M wedges in init at the guest's 64 GiB RAM cap (not VRAM) — full failure detail in [bench/BENCH.md](bench/BENCH.md) |
-| Two-stream concurrency | ~57 + ~47 tok/s (~104 aggregate) | `--parallel 2`, both slots active |
-| Context | 131,072 tokens **per slot** × 2 slots | Over-window requests are refused (HTTP 400), never truncated |
-| VRAM | ~14.8 GB idle in the adopted 5120-cache production shape; dual-128K-fill peak 14,942 MiB | Of 16,376 MiB — 1,434 MiB headroom at peak fill. (The original 3100-cache shape idled at ~11.0 GB; the Dec 15 benches below were measured on it.) |
-| Capability baselines | GSM8K **0.868**, HumanEval pass@1 **0.8293** | Generation-based scoring (see note below) |
+| Solo chat decode | **201.0 tok/s** | Dec 21, 2026 vetting battery at cache 6144 (post-adoption production smoke: 197.0 tok/s; same battery, 5120 control arm: 187.5) |
+| Cold prefill | **5,789 tok/s** @ 24.5K · **5,699 tok/s** @ 124.3K | Dec 21, 2026 vetting battery, TTFT 4.22 s / 21.7 s |
+| Decode at ~74K context | **163.1 ± 8.4 tok/s** | Dec 21, 2026 vetting battery (5120 control: 148.9 ± 7.5) |
+| Decode at ~128K context | **156.9 ± 11.1 tok/s** | Dec 18, 2026 cache-6144 arm of the fork A/B, staged fill |
+| Decode at ~505K context | **121.2 ± 4.4 tok/s** | Dec 21, 2026 vetting battery, retrieval passed at depth; dual fill 2× ~505K also passed (5120 control: 121.4 ± 9.2 — a tie at depth) |
+| Structured battery | **16/16 @ 2.06 s/task** | Dec 21, 2026 vetting battery (5120 control: 15/16 @ 2.21) |
+| Quality | GSM8K-40 **38/40** · GSM8K-200 **195/200 (97.5%)** | GSM8K-40: Dec 21, 2026 vetting (5120 control 39/40 — the one-question noise band seen in every arm). GSM8K-200: Dec 18, 2026 fork adoption gate (retired shape 196/200 in the same window) |
+| Sustained soak | **78/78 cycles, retrieval all-pass** | Dec 21, 2026: 3 h 10 min, two concurrent streams looping staged fills to ~503K tokens; zero OOM, zero no-memory or engine-error lines |
+| Context | **524,288 tokens, single slot** | `--parallel 1`; over-window requests are refused (HTTP 400), never truncated |
+| VRAM | **15,840 MiB, flat in serve** | Peak = mean across all 2,264 samples of the Dec 21 soak — 536 MiB headroom of 16,376 MiB |
+| Capability baselines | GSM8K **0.868**, HumanEval pass@1 **0.8293** | Dec 5, 2026 generation-based baselines for the Q4_K_M weights (see note below) |
 
-The 256K / 512K / 2M rows and the ceiling note are **maintenance-window
-tests** (Dec 15, 2026) on a single-stream test profile shape — measured to
-map the depth curve and find this host's context ceiling. They were not
-adopted at the time (production was restored checksum-identical after the
-window); the 512K window itself was adopted three days later as part of
-the Part 3 engine change below.
+How the cache got to 6144: **5120 MiB** was adopted Dec 15, 2026 on the
+retired 0.1.74 engine — 6144 had been tested the same day and rejected
+there (734 MiB headroom at dual 128K fill, under the pre-set 1 GiB safety
+margin). The fork engine adopted Dec 18, 2026 carried 5120 forward. On
+Dec 21, 2026, 6144 was vetted properly on the fork — the same-engine A/B
+and the 3 h 10 min soak in the table above — and **adopted**, the 1 GiB
+headroom gate explicitly waived by the operator at 536 MiB: three hours
+of sustained worst-case load without a single memory event was judged
+better evidence than the static margin. The 5120 profile is the one-step
+rollback (see [config/CONFIG-NOTES.md](config/CONFIG-NOTES.md)).
 
-A further same-day test — expert-cache 6144 MiB vs the production 3100 —
-measured +21–52% decode across workloads but was **not adopted**: it left
-only 734 MiB of VRAM headroom at dual 128K fill, under the pre-set 1 GiB
-safety margin (full A/B, with charts, in [bench/BENCH.md](bench/BENCH.md)).
-The intermediate **5120 MiB** value was then tested the same day and
-**adopted**: +15–24% over the 3100 baseline across workloads, dual-fill
-peak 14,942 MiB with 1,434 MiB headroom — inside the margin. The speed
-rows above were measured on the 3100-cache production of Dec 12–15; the
-expert-cache 5120 value carried through every later shape, including the
-fork shape adopted Dec 18 — until Dec 21, 2026, when 6144 was re-vetted
-on the fork engine and adopted (see "Current production" below).
+Earlier-engine results — the Dec 15, 2026 depth curve out to ~2M tokens,
+this host's 2M context ceiling, and the retired two-slot shape's figures
+— are the Part 1/2 record for the 0.1.74 engine (retired Dec 18, 2026),
+kept in full in [bench/BENCH.md](bench/BENCH.md).
 
 ## Current production — the fork shape (adopted Dec 18, 2026)
 
