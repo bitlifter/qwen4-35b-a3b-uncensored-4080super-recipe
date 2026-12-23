@@ -1,4 +1,4 @@
-# Qwen4-35B-A3B-Uncensored on a single RTX 4080 Super — the 150+ tok/s recipe
+# Qwen4-35B-A3B-Uncensored on a single RTX 4080 Super — the 201+ tok/s recipe
 
 A tested, reproducible configuration for serving **Qwen4-35B-A3B-Uncensored
 (Q4_K_M)** on **one RTX 4080 Super 16 GB** with the **Strata** inference engine —
