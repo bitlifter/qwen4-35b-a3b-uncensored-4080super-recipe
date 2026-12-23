@@ -1,4 +1,4 @@
-# Qwen4-35B-A3B-Uncensored on a single RTX 4080 Super — the 201 tok/s recipe
+# Qwen4-35B-A3B-Uncensored on a single RTX 4080 Super — the 150+ tok/s recipe
 
 A tested, reproducible configuration for serving **Qwen4-35B-A3B-Uncensored
 (Q4_K_M)** on **one RTX 4080 Super 16 GB** with the **Strata** inference engine —
@@ -56,6 +56,30 @@ Full A/B and soak data: [bench/BENCH.md](bench/BENCH.md) and
 | VRAM | **15,840 MiB, flat in serve** | Peak = mean across all 2,264 samples of the Dec 21 soak — 536 MiB headroom of 16,376 MiB |
 | Capability baselines | GSM8K **0.868**, HumanEval pass@1 **0.8293** | Dec 5, 2026 generation-based baselines for the Q4_K_M weights (see note below) |
 
+**The same configuration, measured in-guest — a different instrument.**
+On Dec 22, 2026, Hermes — the local agent whose gateway is this
+endpoint's main consumer — measured the production serve from inside its
+own environment, through its own gateway and session path, on agent
+workloads. These are a different instrument from the harness battery
+above and are not interchangeable with it: the workloads are the agent's
+own, and in-guest timing carries the ~2% self-measurement overhead
+quantified in [Part 4](blog/part-4.md). They are published alongside the
+harness figures, each with its conditions, rather than merged into them.
+
+| In-guest measurement (Dec 22, 2026) | Result | Conditions |
+|---|---|---|
+| Sustained speed test — creative workload | **median 183 tok/s** (range 158–193) | 4-hour run, 17 rounds, 34 samples; no sag or degradation across the run |
+| Sustained speed test — highly predictable text | **median 497 tok/s**, peak 516 | Same run. Speculative acceptance is workload-dependent (see Caveats): predictable text accepts far more drafts, so this is a workload figure, not a like-for-like decode rate |
+| Time to first token | **0.09–0.14 s** warm · 1.75 s cold | Warm steady state vs the run's cold first round (which decoded at 157.9 tok/s) |
+| Depth check — varied-text prompts | 198.9 tok/s warm shallow · **171.4** @ 74K · **172.4** @ 250K · **137.6** @ ~505K | Varied prompts chosen to avoid prefix-cache flattery from repeated text; the shallow repeat was noisy (cold start dominates), and the deep points are n=2 on synthetic fills — an independent replication check under its own conditions, not a replacement for the harness depth figures above |
+| Depth probe at 20K tokens | 211 tok/s decode | Tiny 34-token sample — directional only |
+
+The in-guest shallow figure (198.9) reproduces the harness's 201.0
+within noise. The in-guest depth check reads higher than the harness at
+depth (171.4 vs 163.1 at 74K; 137.6 vs 121.2 at ~505K) under its own
+conditions — both instruments are reported as measured, and neither is
+averaged into the other.
+
 How the cache got to 6144: **5120 MiB** was adopted Dec 15, 2026 on the
 retired 0.1.74 engine — 6144 had been tested the same day and rejected
 there (734 MiB headroom at dual 128K fill, under the pre-set 1 GiB safety
@@ -74,8 +98,7 @@ kept in full in [bench/BENCH.md](bench/BENCH.md).
 
 ## Current production — the fork shape (adopted Dec 18, 2026)
 
-The table above is the Part 1/2 record for the retired upstream-engine
-shape. Production — and the `config/` files in this package — now run the
+Production — and the `config/` files in this package — now run the
 **JetBrains-Hardware/Strata fork** (engine 0.1.77, local component 0.1.78,
 commit `0385cd90c`) under Strata Control 0.1.78, in a **single-slot**
 (`--parallel 1`) shape with a **524,288-token** window, DFlash2
